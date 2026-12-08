@@ -32,6 +32,19 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 16
 </head>
 <body>
 <style>
+.lock{position:fixed;inset:0;z-index:20;background:#1d1f22;color:#f3f1ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+.lock.off{display:none}
+.lock h2{margin:0;font-size:26px}.lock p{margin:0;color:#c3bfb7;min-height:24px;text-align:center}
+.dots{display:flex;gap:14px;direction:ltr}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid #f2b705}.dots i.f{background:#f2b705}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;direction:ltr}
+.pad button{height:76px;border-radius:50%;background:#2c2d30;color:#fff;font-size:28px}
+.pad button:active{background:#f2b705;color:#1a1a1a}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+</style>
+<div class="lock" id="lock"><h2>أرباح المحل</h2><p id="lmsg">اكتب رمز الدخول</p><div class="dots" id="ldots"><i></i><i></i><i></i><i></i></div>
+<div class="pad" id="lpad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k="x" aria-label="رجوع">⌫</button><button>0</button><button data-k="c" id="lcan" style="font-size:16px;visibility:hidden">إلغاء</button></div></div>
+<script>try{if(!localStorage.getItem('shopProfit_pin'))document.getElementById('lock').classList.add('off')}catch(e){document.getElementById('lock').classList.add('off')}</script>
+<style>
 .top{background:var(--hd);color:#f3f1ec;padding:14px 0 18px}
 .tr{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 .top h1{margin:0;font-size:24px;line-height:1.1}
@@ -123,7 +136,14 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
    <div class="f3"><div><label for="ns">سعر البيع</label><input id="ns" type="number" inputmode="numeric"></div><div><label for="nb">سعر الشراء</label><input id="nb" type="number" inputmode="numeric"></div><div><label>&nbsp;</label><button class="b1" id="nadd" style="width:100%">حفظ</button></div></div>
   </details>
  </div>
-</div></section>
+</div>
+<div class="card" style="margin-top:14px"><h2>آخر المبيعات <small class="note" style="margin:0">اضغط «حذف» مرتين لحذف بيع غلط</small></h2><div id="recent"></div></div>
+</section>
+<style>
+.rc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.rc:last-child{border-bottom:0}.rc .i{flex:1}.rc .i small{display:block;color:var(--mu);font-size:13px}
+.rc b{color:var(--gd);font-size:18px}
+</style>
 
 <style>
 table{width:100%;border-collapse:collapse;background:var(--pn);border-radius:14px;overflow:hidden}
@@ -166,6 +186,8 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
  <p class="note" style="margin-top:0">انسخ هذا النص واحفظه (واتساب أو ملف). لاسترجاعه الصق النص واضغط «استرجاع». الاسترجاع يضيف المبيعات ولا يحذف الموجود.</p>
  <textarea id="bt" spellcheck="false"></textarea>
  <div class="row"><button class="b1" id="bcopy">نسخ</button><button class="b2" id="bimp">استرجاع من النص</button></div>
+ <h2 style="margin-top:22px">قفل البرنامج</h2><p class="note" style="margin-top:0" id="pst"></p>
+ <div class="row" id="prow"></div>
 </div></section>
 </main>
 <div class="toast" id="toast"></div>
@@ -252,12 +274,14 @@ function delSale(id){const k=D();S.days[k]=(S.days[k]||[]).filter(x=>x.id!==id);
 
 /* ---------- views ---------- */
 function renderTop(){const s=daySum(D());$('kc').textContent=fmt(s.c);$('ki').textContent=fmt(s.i);$('kt').textContent=fmt(s.c+s.i)}
-function renderLog(){const k=D(),L=S.days[k]||[],s=daySum(k);$('lh').textContent='سجل يوم '+k;
+function renderRecent(){const L=(S.days[D()]||[]).slice(-8).reverse();
+ $('recent').innerHTML=L.length?L.map(x=>{const t=new Date(x.tm);return`<div class="rc"><span class="tg ${x.t==='c'?esc(x.c):'it'}">${x.t==='c'?'رصيد':'مادة'}</span><div class="i">${esc(x.n)} × <span class="num">${fmt(x.q)}</span><small>بيع <span class="num">${fmt(x.s)}</span> · شراء <span class="num">${fmt(x.b)}</span> · <span class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</span></small></div><b class="num">${fmt(prof(x))}</b><button class="del" data-id="${esc(x.id)}">حذف</button></div>`}).join(''):'<p class="note">ما بي مبيعات بهذا اليوم بعد.</p>'}
+function renderLog(){const k=D(),L=S.days[k]||[],s=daySum(k);renderRecent();$('lh').textContent='سجل يوم '+k;
  if(!L.length){$('logw').innerHTML='<div class="empty">لا توجد مبيعات في هذا اليوم.</div>';return}
  $('logw').innerHTML=`<table><thead><tr><th>الوقت</th><th>البيع</th><th class="n">العدد</th><th class="n">البيع</th><th class="n">الشراء</th><th class="n">الربح</th><th></th></tr></thead><tbody>${
  L.slice().reverse().map(x=>{const t=new Date(x.tm);return`<tr><td class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</td><td><span class="tg ${x.t==='c'?esc(x.c):'it'}">${x.t==='c'?'رصيد':'مادة'}</span> ${esc(x.n)}</td><td class="n num">${fmt(x.q)}</td><td class="n num">${fmt(x.s)}</td><td class="n num">${fmt(x.b)}</td><td class="n num"><b>${fmt(prof(x))}</b></td><td><button class="del" data-id="${esc(x.id)}">حذف</button></td></tr>`}).join('')
  }</tbody><tfoot><tr><td colspan="5">ربح الرصيد <span class="num">${fmt(s.c)}</span> · ربح المواد <span class="num">${fmt(s.i)}</span></td><td class="n num">${fmt(s.c+s.i)}</td><td></td></tr></tfoot></table>`}
-$('logw').onclick=e=>{const b=e.target.closest('.del');if(!b)return;if(b.classList.contains('sure'))delSale(b.dataset.id);else{b.classList.add('sure');b.textContent='تأكيد؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000)}};
+$('recent').onclick=$('logw').onclick=e=>{const b=e.target.closest('.del');if(!b)return;if(b.classList.contains('sure'))delSale(b.dataset.id);else{b.classList.add('sure');b.textContent='تأكيد؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000)}};
 function renderMonth(){const m=$('mo').value;$('mh').textContent='تقرير شهر '+m;
  const ks=Object.keys(S.days).filter(k=>k.slice(0,7)===m&&(S.days[k]||[]).length).sort();let C=0,I=0;
  const rows=ks.map(k=>{const s=daySum(k);C+=s.c;I+=s.i;return`<tr><td class="num">${esc(k)}</td><td class="n num">${fmt(s.n)}</td><td class="n num">${fmt(s.c)}</td><td class="n num">${fmt(s.i)}</td><td class="n num"><b>${fmt(s.c+s.i)}</b></td></tr>`}).join('');
@@ -280,6 +304,30 @@ function shift(n){const d=new Date(D()+'T12:00:00');d.setDate(d.getDate()+n);$('
 function dateCh(){$('mo').value=D().slice(0,7);renderTop();renderLog();renderMonth()}
 $('dt').onchange=dateCh;$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>{$('dt').value=ld(new Date());dateCh()};
 function renderAll(){renderDens();loadCard();renderISel();renderTop();renderLog();renderMonth();renderSet()}
+
+/* ---------- lock ---------- */
+const PK='shopProfit_pin';const hp=s=>{let x=5381;for(const c of 'arbah#'+s)x=((x*33)^c.charCodeAt(0))>>>0;return x.toString(36)};
+let pin='',lmode='in',first='',hidAt=0;
+const getPin=()=>{try{return localStorage.getItem(PK)}catch(e){return null}};
+function lockShow(m){lmode=m;pin='';first='';$('lock').classList.remove('off');$('lcan').style.visibility=m==='in'?'hidden':'visible';
+ $('lmsg').textContent=m==='in'?'اكتب رمز الدخول':m==='off'?'اكتب الرمز الحالي حتى تلغي القفل':m==='set'?'اختار رمز دخول من 4 أرقام':'اكتب الرمز الجديد (4 أرقام)';dots()}
+function dots(){[...$('ldots').children].forEach((d,i)=>d.classList.toggle('f',i<pin.length))}
+function bad(t){$('lmsg').textContent=t;const d=$('ldots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');pin='';dots()}
+$('lpad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k==='c'){$('lock').classList.add('off');return}
+ if(k==='x'){pin=pin.slice(0,-1);dots();return}
+ if(pin.length>=4)return;pin+=b.textContent;dots();if(pin.length<4)return;
+ setTimeout(()=>{
+  if(lmode==='in'||lmode==='off'){if(hp(pin)===getPin()){$('lock').classList.add('off');pin='';dots();if(lmode==='off'){try{localStorage.removeItem(PK)}catch(e){}renderPin();toast('تم إلغاء القفل')}}else bad('الرمز غلط، حاول مرة ثانية')}
+  else if(!first){first=pin;pin='';dots();$('lmsg').textContent='أعد كتابة الرمز للتأكيد'}
+  else if(first===pin){try{localStorage.setItem(PK,hp(pin))}catch(e){}$('lock').classList.add('off');renderPin();toast('تم تفعيل القفل')}
+  else{first='';bad('الرمزين مو نفس الشي، اكتبه من جديد')}
+ },120)};
+function renderPin(){const on=!!getPin();$('pst').textContent=on?'القفل مفعّل: البرنامج يطلب الرمز عند الفتح. إذا نسيت الرمز ما يفتح إلا بمسح بياناته، فخلي عندك نسخة احتياطية.':'القفل مطفي: البرنامج يفتح بدون رمز.';
+ $('prow').innerHTML=on?'<button class="b2" data-p="chg">تغيير الرمز</button><button class="del" data-p="off">إلغاء القفل</button>':'<button class="b1" data-p="set">تفعيل القفل برمز</button>'}
+$('prow').onclick=e=>{const b=e.target.closest('[data-p]');if(b)lockShow(b.dataset.p)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(getPin()&&hidAt&&Date.now()-hidAt>60000)lockShow('in')});
+if(getPin())lockShow('in');renderPin();
 renderAll();initDb();
 }
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('arbah-sw.js').catch(function(){});
