@@ -17,7 +17,7 @@
    PICTURE: لوحة البيع نفسها: أزرار الفئات ولوحة المواد
    COLOUR/TYPE: حجري فاتح، أحمر لآسيا، أخضر مزرق لأثير، Cairo
    LAYOUT: شريط مجموع اليوم، تبويبات، عمودان للبيع */
-:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#151413);--pn:light-dark(#fff,#201f1d);--ink:light-dark(#17181a,#efede9);--mu:light-dark(#686660,#a6a29a);--ln:light-dark(#dcd9d2,#35332f);--as:#d32a2f;--at:#0b8a80;--gd:light-dark(#137a3a,#4fd083);--bd:light-dark(#b3261e,#ff7d73);--hd:light-dark(#1d1f22,#0c0c0b)}
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#151413);--pn:light-dark(#fff,#201f1d);--ink:light-dark(#17181a,#efede9);--mu:light-dark(#686660,#a6a29a);--ln:light-dark(#dcd9d2,#35332f);--as:#d32a2f;--ms:#2f5fd0;--at:#0b8a80;--gd:light-dark(#137a3a,#4fd083);--bd:light-dark(#b3261e,#ff7d73);--hd:light-dark(#1d1f22,#0c0c0b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,Tahoma,Arial,sans-serif;overflow-x:clip}
@@ -87,6 +87,9 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 16
 .co button{background:transparent;border:2px solid var(--ln);font-size:18px}
 .co button.on[data-c=asia]{background:var(--as);border-color:var(--as);color:#fff}
 .co button.on[data-c=atheer]{background:var(--at);border-color:var(--at);color:#fff}
+.co button[data-c=master]{grid-column:1/-1}.co button.on[data-c=master]{background:var(--ms);border-color:var(--ms);color:#fff}
+.b1.ms{background:var(--ms);color:#fff}
+.act:has(#cfix[hidden]){grid-template-columns:1fr}
 .dens{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-bottom:12px}
 .dens button{background:var(--bg);border:1.5px solid var(--ln);font-size:15px;padding:6px 4px}
 .dens button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -109,16 +112,17 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
 <section class="pg on" id="p-sell"><div class="two">
  <div class="card">
   <h2>الرصيد</h2>
-  <div class="co"><button data-c="asia" class="on">آسيا</button><button data-c="atheer">أثير</button></div>
-  <div style="margin-bottom:12px"><label for="dens">الفئة</label><select id="dens" style="font-size:20px;font-weight:700"></select></div>
+  <div class="co"><button data-c="asia" class="on">آسيا</button><button data-c="atheer">أثير</button><button data-c="master">تحويل ماستر</button></div>
+  <div id="cmas" hidden><div class="f3" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><label for="ma">مبلغ التحويل</label><input id="ma" type="number" inputmode="numeric" min="0"></div><div><label for="mp">الربح (العمولة)</label><input id="mp" type="number" inputmode="numeric" min="0"></div></div></div>
+  <div id="cnorm"><div style="margin-bottom:12px"><label for="dens">الفئة</label><select id="dens" style="font-size:20px;font-weight:700"></select></div>
   <div class="f3">
    <div><label for="cs">سعر البيع</label><input id="cs" type="number" inputmode="numeric" min="0"></div>
    <div><label for="cb">سعر الشراء</label><input id="cb" type="number" inputmode="numeric" min="0"></div>
    <div><label for="cq">العدد</label><input id="cq" type="number" inputmode="numeric" min="1" value="1"></div>
-  </div>
+  </div></div>
   <div class="pr"><span>ربح الرصيد <small id="cl"></small></span><b class="num" id="cp">0</b></div>
   <div class="act"><button class="b2" id="cfix">تثبيت السعر</button><button class="b1 as" id="cadd">إضافة بيع رصيد</button></div>
-  <p class="note">اكتب سعر البيع والشراء واضغط «تثبيت السعر»، ويبقى لهذه الفئة لحد ما تغيّره.</p>
+  <p class="note" id="cnote">اكتب سعر البيع والشراء واضغط «تثبيت السعر»، ويبقى لهذه الفئة لحد ما تغيّره.</p>
  </div>
  <div class="card">
   <h2>المواد</h2>
@@ -153,7 +157,7 @@ th{font-size:13px;color:var(--mu);background:var(--bg)}
 td.n,th.n{text-align:end}
 tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 .tg{font-size:12px;padding:2px 8px;border-radius:99px;color:#fff;font-weight:700}
-.tg.asia{background:var(--as)}.tg.atheer{background:var(--at)}.tg.it{background:#5b5953}
+.tg.asia{background:var(--as)}.tg.master{background:var(--ms)}.tg.atheer{background:var(--at)}.tg.it{background:#5b5953}
 .del{background:transparent;color:var(--bd);border:1.5px solid currentColor;min-height:36px;padding:2px 10px;font-size:14px}
 .del.sure{background:var(--bd);color:#fff}
 .empty{padding:30px;text-align:center;color:var(--mu);background:var(--pn);border-radius:14px}
@@ -197,7 +201,7 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 {
 const DEN=[1000,2000,3000,5000,6000,10000,15000,18000,25000,30000,35000,40000,50000,70000,100000,150000,200000,500000];
 const DENS={asia:DEN,atheer:[1000,2000,3000,5000,6000,10000,12000,15000,18000,25000,30000,35000,40000,50000,70000,100000,150000,200000,500000]};
-const CN={asia:'آسيا',atheer:'أثير'};
+const CN={asia:'آسيا',atheer:'أثير',master:'تحويل ماستر'};
 const LK='shopProfit_v1';
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(+n||0).toLocaleString('en-US');
@@ -246,13 +250,14 @@ function daySum(k){let c=0,i=0,n=0;for(const x of S.days[k]||[]){n++;if(x.t==='c
 
 /* ---------- card (رصيد) ---------- */
 function renderDens(){if(!DENS[co].includes(den))den=DENS[co][0];$('dens').innerHTML=DENS[co].map(d=>`<option value="${d}"${d===den?' selected':''}>${fmt(d)}${S.cfg.prices[co][d]?'  ✓':''}</option>`).join('')}
-function loadCard(){const p=S.cfg.prices[co][den];$('cs').value=p?p.s:'';$('cb').value=p?p.b:'';$('cl').textContent='— '+CN[co]+' '+fmt(den)+(p?'':' (غير مثبّت)');calcC()}
-function calcC(){const v=(+$('cs').value-+$('cb').value)*Math.max(1,+$('cq').value||1);$('cp').textContent=fmt(v);$('cp').classList.toggle('neg',v<0)}
-document.querySelector('#p-sell .co').onclick=e=>{const b=e.target.closest('button');if(!b)return;co=b.dataset.c;for(const x of document.querySelectorAll('#p-sell .co button'))x.classList.toggle('on',x===b);$('cadd').className='b1 '+(co==='asia'?'as':'at');renderDens();loadCard()};
+function loadCard(){const M=co==='master';$('cmas').hidden=!M;$('cnorm').hidden=M;$('cfix').hidden=M;$('cnote').hidden=M;$('cadd').textContent=M?'إضافة تحويل ماستر':'إضافة بيع رصيد';
+ if(M){$('cl').textContent='— تحويل ماستر';calcC();return}const p=S.cfg.prices[co][den];$('cs').value=p?p.s:'';$('cb').value=p?p.b:'';$('cl').textContent='— '+CN[co]+' '+fmt(den)+(p?'':' (غير مثبّت)');calcC()}
+function calcC(){const v=co==='master'?(+$('mp').value||0):(+$('cs').value-+$('cb').value)*Math.max(1,+$('cq').value||1);$('cp').textContent=fmt(v);$('cp').classList.toggle('neg',v<0)}
+document.querySelector('#p-sell .co').onclick=e=>{const b=e.target.closest('button');if(!b)return;co=b.dataset.c;for(const x of document.querySelectorAll('#p-sell .co button'))x.classList.toggle('on',x===b);$('cadd').className='b1 '+(co==='asia'?'as':co==='master'?'ms':'at');if(co!=='master')renderDens();loadCard()};
 $('dens').onchange=()=>{den=+$('dens').value;$('cq').value=1;loadCard()};
-for(const i of['cs','cb','cq'])$(i).oninput=calcC;
+for(const i of['cs','cb','cq','ma','mp'])$(i).oninput=calcC;
 $('cfix').onclick=()=>{if($('cs').value===''||$('cb').value===''){toast('اكتب سعر البيع والشراء');return}S.cfg.prices[co][den]={s:+$('cs').value||0,b:+$('cb').value||0};put('cfg');renderDens();renderSet();toast('تم تثبيت سعر '+CN[co]+' '+fmt(den))};
-$('cadd').onclick=()=>{if($('cs').value===''||$('cb').value===''){toast('اكتب سعر البيع والشراء');($('cs').value===''?$('cs'):$('cb')).focus();return}const q=Math.max(1,+$('cq').value||1);add({t:'c',c:co,n:CN[co]+' '+fmt(den),s:+$('cs').value||0,b:+$('cb').value||0,q});$('cq').value=1;loadCard()};
+$('cadd').onclick=()=>{if(co==='master'){if($('mp').value===''){toast('اكتب الربح (العمولة)');$('mp').focus();return}const a=+$('ma').value||0;add({t:'c',c:'master',n:'تحويل ماستر'+(a?' '+fmt(a):''),s:+$('mp').value||0,b:0,q:1,a});$('ma').value=$('mp').value='';calcC();return}if($('cs').value===''||$('cb').value===''){toast('اكتب سعر البيع والشراء');($('cs').value===''?$('cs'):$('cb')).focus();return}const q=Math.max(1,+$('cq').value||1);add({t:'c',c:co,n:CN[co]+' '+fmt(den),s:+$('cs').value||0,b:+$('cb').value||0,q});$('cq').value=1;loadCard()};
 
 /* ---------- items (مواد) ---------- */
 const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
