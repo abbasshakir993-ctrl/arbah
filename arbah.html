@@ -122,7 +122,8 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
  </div>
  <div class="card">
   <h2>المواد</h2>
-  <div><label for="isel">اختر المادة</label><select id="isel"></select></div>
+  <div><label for="isrch">ابحث عن مادة</label><input id="isrch" type="search" placeholder="اكتب أول حروف من اسم المادة" autocomplete="off"></div>
+  <div style="margin-top:8px"><label for="isel">اختر المادة <small id="icnt"></small></label><select id="isel"></select></div>
   <div class="f3" style="margin-top:8px">
    <div><label for="is">سعر البيع</label><input id="is" type="number" inputmode="numeric" min="0"></div>
    <div><label for="ib">سعر الشراء</label><input id="ib" type="number" inputmode="numeric" min="0"></div>
@@ -195,6 +196,7 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 <script>
 {
 const DEN=[1000,2000,3000,5000,6000,10000,15000,18000,25000,30000,35000,40000,50000,70000,100000,150000,200000,500000];
+const DENS={asia:DEN,atheer:[1000,2000,3000,5000,6000,10000,12000,15000,18000,25000,30000,35000,40000,50000,70000,100000,150000,200000,500000]};
 const CN={asia:'آسيا',atheer:'أثير'};
 const LK='shopProfit_v1';
 const $=id=>document.getElementById(id);
@@ -207,7 +209,7 @@ function defCfg(){return{prices:{asia:{},atheer:{}},items:[]}}
 let S={cfg:defCfg(),days:{}};
 try{const r=JSON.parse(localStorage.getItem(LK)||'null');if(r&&r.cfg)S=r}catch(e){}
 fixCfg();
-function fixCfg(){const d=defCfg();S.cfg.prices=S.cfg.prices||d.prices;for(const c in d.prices){S.cfg.prices[c]=S.cfg.prices[c]||{};for(const k of DEN){const p=S.cfg.prices[c][k];if(p&&+p.s===k&&+p.b===k)delete S.cfg.prices[c][k]}}S.cfg.items=S.cfg.items||[];S.days=S.days||{}}
+function fixCfg(){const d=defCfg();S.cfg.prices=S.cfg.prices||d.prices;for(const c in d.prices){S.cfg.prices[c]=S.cfg.prices[c]||{};for(const k of DENS[c]||DEN){const p=S.cfg.prices[c][k];if(p&&+p.s===k&&+p.b===k)delete S.cfg.prices[c][k]}}S.cfg.items=S.cfg.items||[];S.days=S.days||{}}
 let co='asia',den=1000,pco='asia',db=null,col=null,ready=false;
 $('dt').value=ld(new Date());$('mo').value=ld(new Date()).slice(0,7);
 const D=()=>$('dt').value||ld(new Date());
@@ -243,7 +245,7 @@ const prof=x=>(x.s-x.b)*x.q;
 function daySum(k){let c=0,i=0,n=0;for(const x of S.days[k]||[]){n++;if(x.t==='c')c+=prof(x);else i+=prof(x)}return{c,i,n}}
 
 /* ---------- card (رصيد) ---------- */
-function renderDens(){$('dens').innerHTML=DEN.map(d=>`<option value="${d}"${d===den?' selected':''}>${fmt(d)}${S.cfg.prices[co][d]?'  ✓':''}</option>`).join('')}
+function renderDens(){if(!DENS[co].includes(den))den=DENS[co][0];$('dens').innerHTML=DENS[co].map(d=>`<option value="${d}"${d===den?' selected':''}>${fmt(d)}${S.cfg.prices[co][d]?'  ✓':''}</option>`).join('')}
 function loadCard(){const p=S.cfg.prices[co][den];$('cs').value=p?p.s:'';$('cb').value=p?p.b:'';$('cl').textContent='— '+CN[co]+' '+fmt(den)+(p?'':' (غير مثبّت)');calcC()}
 function calcC(){const v=(+$('cs').value-+$('cb').value)*Math.max(1,+$('cq').value||1);$('cp').textContent=fmt(v);$('cp').classList.toggle('neg',v<0)}
 document.querySelector('#p-sell .co').onclick=e=>{const b=e.target.closest('button');if(!b)return;co=b.dataset.c;for(const x of document.querySelectorAll('#p-sell .co button'))x.classList.toggle('on',x===b);$('cadd').className='b1 '+(co==='asia'?'as':'at');renderDens();loadCard()};
@@ -253,9 +255,12 @@ $('cfix').onclick=()=>{if($('cs').value===''||$('cb').value===''){toast('اكت�
 $('cadd').onclick=()=>{if($('cs').value===''||$('cb').value===''){toast('اكتب سعر البيع والشراء');($('cs').value===''?$('cs'):$('cb')).focus();return}const q=Math.max(1,+$('cq').value||1);add({t:'c',c:co,n:CN[co]+' '+fmt(den),s:+$('cs').value||0,b:+$('cb').value||0,q});$('cq').value=1;loadCard()};
 
 /* ---------- items (مواد) ---------- */
-function renderISel(keep){const it=S.cfg.items;const cur=keep||$('isel').value;
- $('isel').innerHTML=it.length?it.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join(''):'<option value="">لا توجد مواد بعد — أضف مادة من الأسفل</option>';
- if(it.some(x=>x.id===cur))$('isel').value=cur;loadItem();if(!it.length)$('newi').open=true}
+const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
+function renderISel(keep){const q=norm($('isrch').value);const all=S.cfg.items;const it=q?all.filter(x=>norm(x.n).includes(q)):all;const cur=keep||$('isel').value;
+ $('isel').innerHTML=it.length?it.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join(''):(all.length?'<option value="">ما لكيت مادة بهذا الاسم</option>':'<option value="">لا توجد مواد بعد — أضف مادة من الأسفل</option>');
+ $('icnt').textContent=q&&all.length?'('+it.length+' من '+all.length+')':'';
+ if(it.some(x=>x.id===cur))$('isel').value=cur;loadItem();if(!all.length)$('newi').open=true}
+$('isrch').oninput=()=>renderISel();
 function curItem(){return S.cfg.items.find(x=>x.id===$('isel').value)}
 function loadItem(){const x=curItem();$('is').value=x?x.s:'';$('ib').value=x?x.b:'';$('iq').value=1;calcI()}
 function calcI(){const v=(+$('is').value-+$('ib').value)*Math.max(1,+$('iq').value||1);$('ip').textContent=fmt(v);$('ip').classList.toggle('neg',v<0)}
@@ -265,7 +270,7 @@ $('iadd').onclick=()=>{const x=curItem();if(!x){toast('اختر مادة أول�
 $('idel').onclick=()=>{const x=curItem(),b=$('idel');if(!x)return;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='تأكيد حذف '+x.n+'؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف المادة من القائمة'},3000);return}
  S.cfg.items=S.cfg.items.filter(y=>y.id!==x.id);put('cfg');b.classList.remove('sure');b.textContent='حذف المادة من القائمة';renderISel();toast('حُذفت: '+x.n)};
 $('nadd').onclick=()=>{const n=$('nn').value.trim();if(!n){toast('اكتب اسم المادة');$('nn').focus();return}
- const x={id:uid(),n,s:+$('ns').value||0,b:+$('nb').value||0};S.cfg.items.push(x);put('cfg');$('nn').value=$('ns').value=$('nb').value='';renderISel(x.id);renderSet();toast('أُضيفت: '+n)};
+ const x={id:uid(),n,s:+$('ns').value||0,b:+$('nb').value||0};S.cfg.items.push(x);put('cfg');$('nn').value=$('ns').value=$('nb').value='';$('isrch').value='';renderISel(x.id);renderSet();toast('أُضيفت: '+n)};
 
 /* ---------- add / delete ---------- */
 function add(x){const k=D();x.id=uid();x.tm=Date.now();(S.days[k]=S.days[k]||[]).push(x);put('day',k);renderTop();renderLog();renderMonth();
