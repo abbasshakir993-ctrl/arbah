@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أرباح المحل</title>
+<meta name="claude:search" content="برنامج لحساب أرباح محل يومياً: بيع رصيد آسيا وأثير بالفئات وبيع المواد مع سعر الشراء والبيع والربح. يعرض سجل كل يوم وجدولاً شهرياً بمجموع ربح الرصيد وربح المواد والمجموع الكلي. يشبه دفتر صندوق أو نقطة بيع بسيطة.">
+<link rel="manifest" href="arbah-manifest.json">
+<meta name="theme-color" content="#1d1f22">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAC4klEQVR4Xu3dUWpTURRA0VdxGqXQXyfmkJyYI3AiIoV8KEbpzj03fVnrP6H3dOcQyCV5en55PeC9Pr33gfCLgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREMnn9Oib+v7tx02f7+S+fH2+hxM+bf+pA91Ee0vaGZB0bmhXRtveA6nntnbNc8MG2nXUBzG8iqY3kHpWG57waEDDZ3tYk3OeC2jyVIxNey4gTmkooLEXBBczM58IaOYk/Glg8hMBcWLLAxp4EXDF6vkvD4hzExDJ2o8yVu/P+1c+WLjh9MqfcZ0NRCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiCSO/qGsnnloucN75t+aDYQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERHK/d6LLheXjcGd5iA1EIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgkqfnl9f0BFf5bew7Eb8v8AobiERAJAIiERDJ2oDWvXfj/y39L6wNiNMTEMnygJbuT/5p9fyXB8S5TQS0+kXA3wxMfiKg45g4Cb8ZqOc4pgLirIY2kCU0bGb9TG+gsVM9uMk5z22gN5Nne0zDE157H+gKV4VubjidN9Mb6GLLaU9s1zy3baALqyjalc6b/QEp6X32dnNxRwHxEW17D8Q5CIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiCSn8q2VIm7urhMAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAC4klEQVR4Xu3dUWpTURRA0VdxGqXQXyfmkJyYI3AiIoV8KEbpzj03fVnrP6H3dOcQyCV5en55PeC9Pr33gfCLgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREMnn9Oib+v7tx02f7+S+fH2+hxM+bf+pA91Ee0vaGZB0bmhXRtveA6nntnbNc8MG2nXUBzG8iqY3kHpWG57waEDDZ3tYk3OeC2jyVIxNey4gTmkooLEXBBczM58IaOYk/Glg8hMBcWLLAxp4EXDF6vkvD4hzExDJ2o8yVu/P+1c+WLjh9MqfcZ0NRCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiCSO/qGsnnloucN75t+aDYQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERHK/d6LLheXjcGd5iA1EIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgkqfnl9f0BFf5bew7Eb8v8AobiERAJAIiERDJ2oDWvXfj/y39L6wNiNMTEMnygJbuT/5p9fyXB8S5TQS0+kXA3wxMfiKg45g4Cb8ZqOc4pgLirIY2kCU0bGb9TG+gsVM9uMk5z22gN5Nne0zDE157H+gKV4VubjidN9Mb6GLLaU9s1zy3baALqyjalc6b/QEp6X32dnNxRwHxEW17D8Q5CIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiCSn8q2VIm7urhMAAAAAElFTkSuQmCC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: دفتر حسابات محل، واضح وسريع
+   IDEA: صندوق المحل — شاشة بيع وفوقها مجموع اليوم كبير
+   PICTURE: لوحة البيع نفسها: أزرار الفئات ولوحة المواد
+   COLOUR/TYPE: حجري فاتح، أحمر لآسيا، أخضر مزرق لأثير، Cairo
+   LAYOUT: شريط مجموع اليوم، تبويبات، عمودان للبيع */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#151413);--pn:light-dark(#fff,#201f1d);--ink:light-dark(#17181a,#efede9);--mu:light-dark(#686660,#a6a29a);--ln:light-dark(#dcd9d2,#35332f);--as:#d32a2f;--at:#0b8a80;--gd:light-dark(#137a3a,#4fd083);--bd:light-dark(#b3261e,#ff7d73);--hd:light-dark(#1d1f22,#0c0c0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,Tahoma,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--pn);border:1.5px solid var(--ln);border-radius:10px;padding:9px 12px;min-height:46px;width:100%;font-size:17px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #f2b705;outline-offset:1px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 16px;font-weight:700}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--hd);color:#f3f1ec;padding:14px 0 18px}
+.tr{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:24px;line-height:1.1}
+.top .sub{font-size:13px;color:#b9b5ad}
+.dtb{display:flex;gap:8px;align-items:center}
+.dtb input{background:#2c2d30;border-color:#45464a;color:#fff;width:auto;min-height:44px}
+.dtb button{background:#2c2d30;color:#fff}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.k{background:#2a2b2e;border-radius:12px;padding:10px 14px}
+.k span{display:block;font-size:13px;color:#c3bfb7}
+.k b{font-size:clamp(22px,4.4vw,34px);line-height:1.15}
+.k.t{background:#f2b705;color:#1a1a1a}.k.t span{color:#3a3320}
+.st{font-size:12px;padding:3px 10px;border-radius:99px;background:#333;color:#ddd}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px}
+.tabs button{background:var(--pn);border:1.5px solid var(--ln);flex:none;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="top"><div class="wrap">
+ <div class="tr">
+  <div><h1>أرباح المحل</h1><div class="sub">مكتب عباس السراي — رصيد ومواد <span class="st" id="st">جارِ التحميل…</span></div></div>
+  <div class="dtb"><button id="prev" aria-label="اليوم السابق">›</button><input type="date" id="dt"><button id="next" aria-label="اليوم التالي">‹</button><button id="today">اليوم</button></div>
+ </div>
+ <div class="kp">
+  <div class="k"><span>ربح الرصيد</span><b class="num" id="kc">0</b></div>
+  <div class="k"><span>ربح المواد</span><b class="num" id="ki">0</b></div>
+  <div class="k t"><span>مجموع اليوم</span><b class="num" id="kt">0</b></div>
+ </div>
+</div></header>
+<div class="wrap"><nav class="tabs" id="tabs">
+ <button data-t="sell" aria-selected="true">البيع</button><button data-t="log">سجل اليوم</button><button data-t="month">الشهر</button><button data-t="bk">نسخة احتياطية</button>
+</nav></div>
+
+<style>
+.pg{display:none;padding:10px 0 40px}.pg.on{display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.co{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.co button{background:transparent;border:2px solid var(--ln);font-size:18px}
+.co button.on[data-c=asia]{background:var(--as);border-color:var(--as);color:#fff}
+.co button.on[data-c=atheer]{background:var(--at);border-color:var(--at);color:#fff}
+.dens{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-bottom:12px}
+.dens button{background:var(--bg);border:1.5px solid var(--ln);font-size:15px;padding:6px 4px}
+.dens button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight:600}
+.pr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--bg)}
+.pr b{font-size:30px;color:var(--gd)}.pr b.neg{color:var(--bd)}
+.act{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.b2{background:var(--bg);border:1.5px solid var(--ln)}
+.b1{background:var(--ink);color:var(--bg);font-size:18px}
+.b1.as{background:var(--as);color:#fff}.b1.at{background:var(--at);color:#fff}
+.note{font-size:13px;color:var(--mu);margin:8px 0 0}
+.flash{animation:fl .6s}@keyframes fl{from{transform:scale(1.04)}to{transform:none}}
+.newi{margin-top:12px;border-top:1px dashed var(--ln);padding-top:10px}
+.newi summary{cursor:pointer;font-weight:700;min-height:32px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+</style>
+<main class="wrap">
+<section class="pg on" id="p-sell"><div class="two">
+ <div class="card">
+  <h2>الرصيد</h2>
+  <div class="co"><button data-c="asia" class="on">آسيا</button><button data-c="atheer">أثير</button></div>
+  <div class="dens" id="dens"></div>
+  <div class="f3">
+   <div><label for="cs">سعر البيع</label><input id="cs" type="number" inputmode="numeric" min="0"></div>
+   <div><label for="cb">سعر الشراء</label><input id="cb" type="number" inputmode="numeric" min="0"></div>
+   <div><label for="cq">العدد</label><input id="cq" type="number" inputmode="numeric" min="1" value="1"></div>
+  </div>
+  <div class="pr"><span>ربح الرصيد <small id="cl"></small></span><b class="num" id="cp">0</b></div>
+  <div class="act"><button class="b2" id="cfix">تثبيت السعر</button><button class="b1 as" id="cadd">إضافة بيع رصيد</button></div>
+  <p class="note">اكتب سعر البيع والشراء واضغط «تثبيت السعر»، ويبقى لهذه الفئة لحد ما تغيّره.</p>
+ </div>
+ <div class="card">
+  <h2>المواد</h2>
+  <div><label for="isel">اختر المادة</label><select id="isel"></select></div>
+  <div class="f3" style="margin-top:8px">
+   <div><label for="is">سعر البيع</label><input id="is" type="number" inputmode="numeric" min="0"></div>
+   <div><label for="ib">سعر الشراء</label><input id="ib" type="number" inputmode="numeric" min="0"></div>
+   <div><label for="iq">العدد</label><input id="iq" type="number" inputmode="numeric" min="1" value="1"></div>
+  </div>
+  <div class="pr"><span>ربح المادة</span><b class="num" id="ip">0</b></div>
+  <div class="act"><button class="b2" id="ifix">تثبيت السعر</button><button class="b1" id="iadd">إضافة بيع مادة</button></div>
+  <div class="row"><button class="del" id="idel">حذف المادة من القائمة</button></div>
+  <details class="newi" id="newi"><summary>+ إضافة مادة جديدة للقائمة</summary>
+   <div style="margin:8px 0"><label for="nn">اسم المادة</label><input id="nn" placeholder="مثلاً: كفر موبايل"></div>
+   <div class="f3"><div><label for="ns">سعر البيع</label><input id="ns" type="number" inputmode="numeric"></div><div><label for="nb">سعر الشراء</label><input id="nb" type="number" inputmode="numeric"></div><div><label>&nbsp;</label><button class="b1" id="nadd" style="width:100%">حفظ</button></div></div>
+  </details>
+ </div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--pn);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--ln);text-align:start}
+th{font-size:13px;color:var(--mu);background:var(--bg)}
+td.n,th.n{text-align:end}
+tfoot td{font-weight:800;background:var(--bg);font-size:17px}
+.tg{font-size:12px;padding:2px 8px;border-radius:99px;color:#fff;font-weight:700}
+.tg.asia{background:var(--as)}.tg.atheer{background:var(--at)}.tg.it{background:#5b5953}
+.del{background:transparent;color:var(--bd);border:1.5px solid currentColor;min-height:36px;padding:2px 10px;font-size:14px}
+.del.sure{background:var(--bd);color:#fff}
+.empty{padding:30px;text-align:center;color:var(--mu);background:var(--pn);border-radius:14px}
+.hd{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.hd h2{margin:0;font-size:22px}
+.mk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mk div{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.mk span{display:block;font-size:13px;color:var(--mu)}.mk b{font-size:clamp(20px,3.6vw,30px)}
+.mk .t{background:var(--ink);color:var(--bg)}.mk .t span{color:inherit;opacity:.75}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px}.mk{grid-template-columns:minmax(0,1fr)}.kp{gap:6px}.k{padding:8px 10px}}
+</style>
+<section class="pg" id="p-log">
+ <div class="hd"><h2 id="lh">سجل اليوم</h2></div>
+ <div class="scroll" id="logw"></div>
+</section>
+
+<section class="pg" id="p-month">
+ <div class="hd"><h2 id="mh">الشهر</h2><div style="width:200px"><label for="mo">اختر الشهر</label><input type="month" id="mo"></div></div>
+ <div class="mk"><div><span>مجموع ربح الرصيد</span><b class="num" id="mc">0</b></div><div><span>مجموع ربح المواد</span><b class="num" id="mi">0</b></div><div class="t"><span>المجموع الكلي للشهر</span><b class="num" id="mt">0</b></div></div>
+ <div class="scroll" id="monw"></div>
+</section>
+
+<style>
+.bk textarea{min-height:160px;font-size:13px;direction:ltr}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+</style>
+
+<section class="pg bk" id="p-bk"><div class="card">
+ <h2>نسخة احتياطية</h2>
+ <p class="note" style="margin-top:0">انسخ هذا النص واحفظه (واتساب أو ملف). لاسترجاعه الصق النص واضغط «استرجاع». الاسترجاع يضيف المبيعات ولا يحذف الموجود.</p>
+ <textarea id="bt" spellcheck="false"></textarea>
+ <div class="row"><button class="b1" id="bcopy">نسخ</button><button class="b2" id="bimp">استرجاع من النص</button></div>
+</div></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const DEN=[1000,2000,3000,5000,6000,10000,15000,18000,25000,30000,35000,40000,50000,70000,100000,150000,200000,500000];
+const CN={asia:'آسيا',atheer:'أثير'};
+const LK='shopProfit_v1';
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(+n||0).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ld=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function defCfg(){return{prices:{asia:{},atheer:{}},items:[]}}
+let S={cfg:defCfg(),days:{}};
+try{const r=JSON.parse(localStorage.getItem(LK)||'null');if(r&&r.cfg)S=r}catch(e){}
+fixCfg();
+function fixCfg(){const d=defCfg();S.cfg.prices=S.cfg.prices||d.prices;for(const c in d.prices){S.cfg.prices[c]=S.cfg.prices[c]||{};for(const k of DEN){const p=S.cfg.prices[c][k];if(p&&+p.s===k&&+p.b===k)delete S.cfg.prices[c][k]}}S.cfg.items=S.cfg.items||[];S.days=S.days||{}}
+let co='asia',den=1000,pco='asia',db=null,col=null,ready=false;
+$('dt').value=ld(new Date());$('mo').value=ld(new Date()).slice(0,7);
+const D=()=>$('dt').value||ld(new Date());
+
+/* ---------- storage ---------- */
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+function put(kind,date){saveLocal();if(!col||!ready)return;
+ const p=kind==='cfg'?col.doc('cfg').set(JSON.parse(JSON.stringify(S.cfg))):col.doc('d'+date).set({sales:S.days[date]||[]});
+ Promise.resolve(p).catch(()=>st('لم يُحفظ على الحساب — محفوظ على الجهاز'))}
+let ct;function putCfgSoon(){clearTimeout(ct);ct=setTimeout(()=>put('cfg'),600)}
+function st(t){$('st').textContent=t}
+function merge(a,b){const m=new Map();for(const x of a||[])m.set(x.id,x);for(const x of b||[])m.set(x.id,x);return[...m.values()].sort((x,y)=>x.tm-y.tm)}
+async function initDb(){
+ if(!(window.claude&&claude.use)){st('محفوظ على هذا الجهاز');return}
+ const tm=setTimeout(()=>{if(!ready)st('محفوظ على هذا الجهاز')},10000);
+ try{db=await claude.use('db');const u=await claude.use('user');if(!db||!u){clearTimeout(tm);st('محفوظ على هذا الجهاز');return}
+  const id=await u.id();col=db.collection('data/users/'+id);
+  col.onSnapshot(snap=>{
+   if(snap.metadata&&snap.metadata.fromCache&&!ready)return;
+   clearTimeout(tm);const first=!ready;const days={};let cfg=null;
+   for(const d of snap.docs){const v=d.data();if(d.id==='cfg')cfg=JSON.parse(JSON.stringify(v));else if(d.id[0]==='d')days[d.id.slice(1)]=(v.sales||[]).slice()}
+   if(first){ready=true;
+    for(const k in S.days){const m=merge(days[k],S.days[k]);if(m.length!==(days[k]||[]).length){days[k]=m;S.days[k]=m;put('day',k)}}
+    if(!cfg){put('cfg')}else S.cfg=cfg}
+   else if(cfg)S.cfg=cfg;
+   S.days=days;fixCfg();saveLocal();st('محفوظ على حسابك ✓');renderAll()
+  },()=>{clearTimeout(tm);st('محفوظ على هذا الجهاز')})
+ }catch(e){clearTimeout(tm);st('محفوظ على هذا الجهاز')}
+}
+
+/* ---------- sums ---------- */
+const prof=x=>(x.s-x.b)*x.q;
+function daySum(k){let c=0,i=0,n=0;for(const x of S.days[k]||[]){n++;if(x.t==='c')c+=prof(x);else i+=prof(x)}return{c,i,n}}
+
+/* ---------- card (رصيد) ---------- */
+function renderDens(){$('dens').innerHTML=DEN.map(d=>`<button data-d="${d}" class="${d===den?'on':''}"><span class="num">${fmt(d)}</span></button>`).join('')}
+function loadCard(){const p=S.cfg.prices[co][den];$('cs').value=p?p.s:'';$('cb').value=p?p.b:'';$('cl').textContent='— '+CN[co]+' '+fmt(den)+(p?'':' (غير مثبّت)');calcC()}
+function calcC(){const v=(+$('cs').value-+$('cb').value)*Math.max(1,+$('cq').value||1);$('cp').textContent=fmt(v);$('cp').classList.toggle('neg',v<0)}
+document.querySelector('#p-sell .co').onclick=e=>{const b=e.target.closest('button');if(!b)return;co=b.dataset.c;for(const x of document.querySelectorAll('#p-sell .co button'))x.classList.toggle('on',x===b);$('cadd').className='b1 '+(co==='asia'?'as':'at');loadCard()};
+$('dens').onclick=e=>{const b=e.target.closest('button');if(!b)return;den=+b.dataset.d;renderDens();$('cq').value=1;loadCard()};
+for(const i of['cs','cb','cq'])$(i).oninput=calcC;
+$('cfix').onclick=()=>{if($('cs').value===''||$('cb').value===''){toast('اكتب سعر البيع والشراء');return}S.cfg.prices[co][den]={s:+$('cs').value||0,b:+$('cb').value||0};put('cfg');renderSet();toast('تم تثبيت سعر '+CN[co]+' '+fmt(den))};
+$('cadd').onclick=()=>{if($('cs').value===''||$('cb').value===''){toast('اكتب سعر البيع والشراء');($('cs').value===''?$('cs'):$('cb')).focus();return}const q=Math.max(1,+$('cq').value||1);add({t:'c',c:co,n:CN[co]+' '+fmt(den),s:+$('cs').value||0,b:+$('cb').value||0,q});$('cq').value=1;loadCard()};
+
+/* ---------- items (مواد) ---------- */
+function renderISel(keep){const it=S.cfg.items;const cur=keep||$('isel').value;
+ $('isel').innerHTML=it.length?it.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join(''):'<option value="">لا توجد مواد بعد — أضف مادة من الأسفل</option>';
+ if(it.some(x=>x.id===cur))$('isel').value=cur;loadItem();if(!it.length)$('newi').open=true}
+function curItem(){return S.cfg.items.find(x=>x.id===$('isel').value)}
+function loadItem(){const x=curItem();$('is').value=x?x.s:'';$('ib').value=x?x.b:'';$('iq').value=1;calcI()}
+function calcI(){const v=(+$('is').value-+$('ib').value)*Math.max(1,+$('iq').value||1);$('ip').textContent=fmt(v);$('ip').classList.toggle('neg',v<0)}
+$('isel').onchange=loadItem;for(const i of['is','ib','iq'])$(i).oninput=calcI;
+$('ifix').onclick=()=>{const x=curItem();if(!x)return;x.s=+$('is').value||0;x.b=+$('ib').value||0;put('cfg');renderSet();toast('تم تثبيت سعر '+x.n)};
+$('iadd').onclick=()=>{const x=curItem();if(!x){toast('اختر مادة أولاً');return}add({t:'i',n:x.n,s:+$('is').value||0,b:+$('ib').value||0,q:Math.max(1,+$('iq').value||1)});loadItem()};
+$('idel').onclick=()=>{const x=curItem(),b=$('idel');if(!x)return;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='تأكيد حذف '+x.n+'؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف المادة من القائمة'},3000);return}
+ S.cfg.items=S.cfg.items.filter(y=>y.id!==x.id);put('cfg');b.classList.remove('sure');b.textContent='حذف المادة من القائمة';renderISel();toast('حُذفت: '+x.n)};
+$('nadd').onclick=()=>{const n=$('nn').value.trim();if(!n){toast('اكتب اسم المادة');$('nn').focus();return}
+ const x={id:uid(),n,s:+$('ns').value||0,b:+$('nb').value||0};S.cfg.items.push(x);put('cfg');$('nn').value=$('ns').value=$('nb').value='';renderISel(x.id);renderSet();toast('أُضيفت: '+n)};
+
+/* ---------- add / delete ---------- */
+function add(x){const k=D();x.id=uid();x.tm=Date.now();(S.days[k]=S.days[k]||[]).push(x);put('day',k);renderTop();renderLog();renderMonth();
+ const b=$('kt');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');toast('أُضيف: '+x.n+' × '+x.q+' — ربح '+fmt(prof(x)))}
+function delSale(id){const k=D();S.days[k]=(S.days[k]||[]).filter(x=>x.id!==id);put('day',k);renderTop();renderLog();renderMonth()}
+
+/* ---------- views ---------- */
+function renderTop(){const s=daySum(D());$('kc').textContent=fmt(s.c);$('ki').textContent=fmt(s.i);$('kt').textContent=fmt(s.c+s.i)}
+function renderLog(){const k=D(),L=S.days[k]||[],s=daySum(k);$('lh').textContent='سجل يوم '+k;
+ if(!L.length){$('logw').innerHTML='<div class="empty">لا توجد مبيعات في هذا اليوم.</div>';return}
+ $('logw').innerHTML=`<table><thead><tr><th>الوقت</th><th>البيع</th><th class="n">العدد</th><th class="n">البيع</th><th class="n">الشراء</th><th class="n">الربح</th><th></th></tr></thead><tbody>${
+ L.slice().reverse().map(x=>{const t=new Date(x.tm);return`<tr><td class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</td><td><span class="tg ${x.t==='c'?esc(x.c):'it'}">${x.t==='c'?'رصيد':'مادة'}</span> ${esc(x.n)}</td><td class="n num">${fmt(x.q)}</td><td class="n num">${fmt(x.s)}</td><td class="n num">${fmt(x.b)}</td><td class="n num"><b>${fmt(prof(x))}</b></td><td><button class="del" data-id="${esc(x.id)}">حذف</button></td></tr>`}).join('')
+ }</tbody><tfoot><tr><td colspan="5">ربح الرصيد <span class="num">${fmt(s.c)}</span> · ربح المواد <span class="num">${fmt(s.i)}</span></td><td class="n num">${fmt(s.c+s.i)}</td><td></td></tr></tfoot></table>`}
+$('logw').onclick=e=>{const b=e.target.closest('.del');if(!b)return;if(b.classList.contains('sure'))delSale(b.dataset.id);else{b.classList.add('sure');b.textContent='تأكيد؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000)}};
+function renderMonth(){const m=$('mo').value;$('mh').textContent='تقرير شهر '+m;
+ const ks=Object.keys(S.days).filter(k=>k.slice(0,7)===m&&(S.days[k]||[]).length).sort();let C=0,I=0;
+ const rows=ks.map(k=>{const s=daySum(k);C+=s.c;I+=s.i;return`<tr><td class="num">${esc(k)}</td><td class="n num">${fmt(s.n)}</td><td class="n num">${fmt(s.c)}</td><td class="n num">${fmt(s.i)}</td><td class="n num"><b>${fmt(s.c+s.i)}</b></td></tr>`}).join('');
+ $('mc').textContent=fmt(C);$('mi').textContent=fmt(I);$('mt').textContent=fmt(C+I);
+ $('monw').innerHTML=ks.length?`<table><thead><tr><th>التاريخ</th><th class="n">عدد المبيعات</th><th class="n">ربح الرصيد</th><th class="n">ربح المواد</th><th class="n">مجموع اليوم</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>المجموع</td><td></td><td class="n num">${fmt(C)}</td><td class="n num">${fmt(I)}</td><td class="n num">${fmt(C+I)}</td></tr></tfoot></table>`:'<div class="empty">لا توجد مبيعات في هذا الشهر.</div>'}
+$('mo').onchange=renderMonth;
+function renderSet(){}
+
+/* ---------- backup ---------- */
+function renderBk(){$('bt').value=JSON.stringify(S)}
+$('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('bt').value);toast('تم النسخ')}catch(e){$('bt').select();toast('حدّد النص وانسخه يدوياً')}};
+$('bimp').onclick=()=>{try{const r=JSON.parse($('bt').value);if(!r.cfg||!r.days)throw 0;S.cfg=r.cfg;fixCfg();put('cfg');
+ for(const k in r.days){S.days[k]=merge(S.days[k],r.days[k]);put('day',k)}renderAll();toast('تم الاسترجاع')}catch(e){toast('النص غير صالح')}};
+
+/* ---------- misc ---------- */
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('tabs').children)x.setAttribute('aria-selected',x===b);
+ for(const p of document.querySelectorAll('.pg'))p.classList.toggle('on',p.id==='p-'+b.dataset.t);if(b.dataset.t==='bk')renderBk();if(b.dataset.t==='month')renderMonth()};
+function shift(n){const d=new Date(D()+'T12:00:00');d.setDate(d.getDate()+n);$('dt').value=ld(d);dateCh()}
+function dateCh(){$('mo').value=D().slice(0,7);renderTop();renderLog();renderMonth()}
+$('dt').onchange=dateCh;$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>{$('dt').value=ld(new Date());dateCh()};
+function renderAll(){renderDens();loadCard();renderISel();renderTop();renderLog();renderMonth();renderSet()}
+renderAll();initDb();
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('arbah-sw.js').catch(function(){});
+</script>
+</body>
+</html>
