@@ -138,7 +138,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
   <div class="paybox"><div class="pay" id="ipay"><button data-v="cash" class="on">نقد</button><button data-v="debt">دين</button></div><div id="icw" hidden style="margin-top:8px"><label for="icust">اسم الزبون</label><input id="icust" list="custs" autocomplete="off" placeholder="اكتب الاسم أو اختاره"></div></div>
   <div class="pr"><span>ربح المادة</span><b class="num" id="ip">0</b></div>
   <div class="act"><button class="b2" id="ifix">تثبيت السعر</button><button class="b1" id="iadd">إضافة بيع مادة</button></div>
-  <div class="row"><button class="del" id="idel">حذف المادة من القائمة</button></div>
+  <div class="row"><button class="del" id="idel">حذف المادة من القائمة</button><button class="b2" id="imv">نقل إلى السحب</button></div>
   <details class="newi" id="newi"><summary>+ إضافة مادة جديدة للقائمة</summary>
    <div style="margin:8px 0"><label for="nn">اسم المادة</label><input id="nn" placeholder="مثلاً: كفر موبايل"></div>
    <div class="f3"><div><label for="ns">سعر البيع</label><input id="ns" type="number" inputmode="numeric"></div><div><label for="nb">سعر الشراء</label><input id="nb" type="number" inputmode="numeric"></div><div><label>&nbsp;</label><button class="b1" id="nadd" style="width:100%">حفظ</button></div></div>
@@ -156,7 +156,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
   <div class="paybox"><div class="pay" id="ppay"><button data-v="cash" class="on">نقد</button><button data-v="debt">دين</button></div><div id="pcw" hidden style="margin-top:8px"><label for="pcust">اسم الزبون</label><input id="pcust" list="custs" autocomplete="off" placeholder="اكتب الاسم أو اختاره"></div></div>
   <div class="pr"><span>ربح السحب</span><b class="num" id="pp">0</b></div>
   <div class="act"><button class="b2" id="pfix">تثبيت السعر</button><button class="b1 pr2" id="padd">إضافة سحب</button></div>
-  <div class="row"><button class="del" id="pdel">حذف من قائمة السحب</button></div>
+  <div class="row"><button class="del" id="pdel">حذف من قائمة السحب</button><button class="b2" id="pmv">نقل إلى المواد</button></div>
   <details class="newp" id="newp"><summary>+ إضافة نوع سحب جديد</summary>
    <div style="margin:8px 0"><label for="pn">اسم نوع السحب</label><input id="pn" placeholder="مثلاً: سحب ملزمة وجهين"></div>
    <div class="f3"><div><label for="pns">سعر البيع</label><input id="pns" type="number" inputmode="numeric"></div><div><label for="pnb">سعر الشراء</label><input id="pnb" type="number" inputmode="numeric"></div><div><label>&nbsp;</label><button class="b1" id="pnadd" style="width:100%">حفظ</button></div></div>
@@ -397,6 +397,14 @@ $('dt').onchange=dateCh;$('prev').onclick=()=>shift(-1);$('next').onclick=()=>sh
 function renderAll(){renderDens();loadCard();renderISel();renderPSel();renderTop();renderLog();renderMonth();renderSet()}
 
 
+
+/* ---------- move between المواد / السحب ---------- */
+function moveItem(x,toP){const from=toP?S.cfg.items:S.cfg.prints,to=toP?S.cfg.prints:S.cfg.items;const i=from.findIndex(y=>y.id===x.id);if(i<0)return;from.splice(i,1);to.push(x);
+ const nm=norm(x.n);for(const k in S.days){let ch=false;for(const s of S.days[k]||[])if((s.t==='i'||s.t==='p')&&norm(s.n)===nm&&s.t!==(toP?'p':'i')){s.t=toP?'p':'i';ch=true}if(ch)put('day',k)}}
+function afterMove(){put('cfg');renderISel();renderPSel();renderTop();renderLog();renderMonth()}
+$('imv').onclick=()=>{const x=curItem();if(!x){toast('اختر مادة أولاً');return}moveItem(x,true);afterMove();toast('انتقلت للسحب: '+x.n)};
+$('pmv').onclick=()=>{const x=curPrint();if(!x){toast('اختر نوع السحب أولاً');return}moveItem(x,false);afterMove();toast('انتقلت للمواد: '+x.n)};
+if(!S.cfg.migP){const kw=/سحب|نسخ|طباع|طبع|ملزم/;const L=S.cfg.items.filter(x=>kw.test(x.n));for(const x of L)moveItem(x,true);S.cfg.migP=1;saveLocal();if(L.length){put('cfg');setTimeout(()=>toast('انتقلت '+L.length+' من المواد إلى السحب'),800)}}
 /* ---------- debts ---------- */
 const PAY={c:null,i:null,p:null};
 function setPay(p,v){for(const b of $(p+'pay').children)b.classList.toggle('on',b.dataset.v===v);$(p+'cw').hidden=v!=='debt';$(p+'pay').dataset.v=v}
