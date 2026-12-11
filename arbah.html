@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أرباح المحل</title>
-<meta name="claude:search" content="برنامج لحساب أرباح محل يومياً: بيع رصيد آسيا وأثير بالفئات وبيع المواد مع سعر الشراء والبيع والربح. يعرض سجل كل يوم وجدولاً شهرياً بمجموع ربح الرصيد وربح المواد والمجموع الكلي. يشبه دفتر صندوق أو نقطة بيع بسيطة.">
+<meta name="claude:search" content="برنامج لحساب أرباح محل يومياً: بيع رصيد آسيا وأثير وتحويل ماستر، وبيع المواد، وخدمات السحب والطباعة، مع سعر البيع والشراء والربح والبيع بالدين. يعرض سجل اليوم وتقرير الشهر بمجموع ربح الرصيد والمواد والسحب، وقائمة ديون الزبائن. يشبه دفتر صندوق أو نقطة بيع بسيطة.">
 <link rel="manifest" href="arbah-manifest.json">
 <meta name="theme-color" content="#1d1f22">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAC4klEQVR4Xu3dUWpTURRA0VdxGqXQXyfmkJyYI3AiIoV8KEbpzj03fVnrP6H3dOcQyCV5en55PeC9Pr33gfCLgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREMnn9Oib+v7tx02f7+S+fH2+hxM+bf+pA91Ee0vaGZB0bmhXRtveA6nntnbNc8MG2nXUBzG8iqY3kHpWG57waEDDZ3tYk3OeC2jyVIxNey4gTmkooLEXBBczM58IaOYk/Glg8hMBcWLLAxp4EXDF6vkvD4hzExDJ2o8yVu/P+1c+WLjh9MqfcZ0NRCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiCSO/qGsnnloucN75t+aDYQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERHK/d6LLheXjcGd5iA1EIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgkqfnl9f0BFf5bew7Eb8v8AobiERAJAIiERDJ2oDWvXfj/y39L6wNiNMTEMnygJbuT/5p9fyXB8S5TQS0+kXA3wxMfiKg45g4Cb8ZqOc4pgLirIY2kCU0bGb9TG+gsVM9uMk5z22gN5Nne0zDE157H+gKV4VubjidN9Mb6GLLaU9s1zy3baALqyjalc6b/QEp6X32dnNxRwHxEW17D8Q5CIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiCSn8q2VIm7urhMAAAAAElFTkSuQmCC">
@@ -52,7 +52,7 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 16
 .dtb{display:flex;gap:8px;align-items:center}
 .dtb input{background:#2c2d30;border-color:#45464a;color:#fff;width:auto;min-height:44px}
 .dtb button{background:#2c2d30;color:#fff}
-.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
 .k{background:#2a2b2e;border-radius:12px;padding:10px 14px}
 .k span{display:block;font-size:13px;color:#c3bfb7}
 .k b{font-size:clamp(22px,4.4vw,34px);line-height:1.15}
@@ -70,6 +70,7 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 16
  <div class="kp">
   <div class="k"><span>ربح الرصيد</span><b class="num" id="kc">0</b></div>
   <div class="k"><span>ربح المواد</span><b class="num" id="ki">0</b></div>
+  <div class="k"><span>ربح السحب</span><b class="num" id="kpr">0</b></div>
   <div class="k t"><span>مجموع اليوم</span><b class="num" id="kt">0</b></div>
  </div>
 </div></header>
@@ -143,6 +144,24 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
    <div class="f3"><div><label for="ns">سعر البيع</label><input id="ns" type="number" inputmode="numeric"></div><div><label for="nb">سعر الشراء</label><input id="nb" type="number" inputmode="numeric"></div><div><label>&nbsp;</label><button class="b1" id="nadd" style="width:100%">حفظ</button></div></div>
   </details>
  </div>
+ <div class="card">
+  <h2>السحب</h2>
+  <div><label for="psrch">ابحث عن نوع السحب</label><input id="psrch" type="search" placeholder="مثلاً: ملزمة، ورقة، ملون" autocomplete="off"></div>
+  <div style="margin-top:8px"><label for="psel">اختر نوع السحب <small id="pcnt"></small></label><select id="psel"></select></div>
+  <div class="f3" style="margin-top:8px">
+   <div><label for="ps">سعر البيع</label><input id="ps" type="number" inputmode="numeric" min="0"></div>
+   <div><label for="pb">سعر الشراء</label><input id="pb" type="number" inputmode="numeric" min="0"></div>
+   <div><label for="pq">العدد (أوراق/نسخ)</label><input id="pq" type="number" inputmode="numeric" min="1" value="1"></div>
+  </div>
+  <div class="paybox"><div class="pay" id="ppay"><button data-v="cash" class="on">نقد</button><button data-v="debt">دين</button></div><div id="pcw" hidden style="margin-top:8px"><label for="pcust">اسم الزبون</label><input id="pcust" list="custs" autocomplete="off" placeholder="اكتب الاسم أو اختاره"></div></div>
+  <div class="pr"><span>ربح السحب</span><b class="num" id="pp">0</b></div>
+  <div class="act"><button class="b2" id="pfix">تثبيت السعر</button><button class="b1 pr2" id="padd">إضافة سحب</button></div>
+  <div class="row"><button class="del" id="pdel">حذف من قائمة السحب</button></div>
+  <details class="newp" id="newp"><summary>+ إضافة نوع سحب جديد</summary>
+   <div style="margin:8px 0"><label for="pn">اسم نوع السحب</label><input id="pn" placeholder="مثلاً: سحب ملزمة وجهين"></div>
+   <div class="f3"><div><label for="pns">سعر البيع</label><input id="pns" type="number" inputmode="numeric"></div><div><label for="pnb">سعر الشراء</label><input id="pnb" type="number" inputmode="numeric"></div><div><label>&nbsp;</label><button class="b1" id="pnadd" style="width:100%">حفظ</button></div></div>
+  </details>
+ </div>
 </div>
 <div class="card" style="margin-top:14px"><h2>آخر المبيعات <small class="note" style="margin:0">اضغط «حذف» مرتين لحذف بيع غلط</small></h2><div id="recent"></div></div>
 </section>
@@ -159,18 +178,18 @@ th{font-size:13px;color:var(--mu);background:var(--bg)}
 td.n,th.n{text-align:end}
 tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 .tg{font-size:12px;padding:2px 8px;border-radius:99px;color:#fff;font-weight:700}
-.tg.asia{background:var(--as)}.tg.master{background:var(--ms)}.tg.atheer{background:var(--at)}.tg.it{background:#5b5953}
+.tg.asia{background:var(--as)}.tg.pr{background:#8a4b12}.b1.pr2{background:#8a4b12;color:#fff}.tg.master{background:var(--ms)}.tg.atheer{background:var(--at)}.tg.it{background:#5b5953}
 .del{background:transparent;color:var(--bd);border:1.5px solid currentColor;min-height:36px;padding:2px 10px;font-size:14px}
 .del.sure{background:var(--bd);color:#fff}
 .empty{padding:30px;text-align:center;color:var(--mu);background:var(--pn);border-radius:14px}
 .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
 .hd h2{margin:0;font-size:22px}
-.mk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .mk div{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
 .mk span{display:block;font-size:13px;color:var(--mu)}.mk b{font-size:clamp(20px,3.6vw,30px)}
 .mk .t{background:var(--ink);color:var(--bg)}.mk .t span{color:inherit;opacity:.75}
 .scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:14px}th,td{padding:8px}.mk{grid-template-columns:minmax(0,1fr)}.kp{gap:6px}.k{padding:8px 10px}}
+@media(max-width:600px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important}table{font-size:14px}th,td{padding:8px}.mk{grid-template-columns:minmax(0,1fr)}.kp{gap:6px}.k{padding:8px 10px}}
 </style>
 <section class="pg" id="p-log">
  <div class="hd"><h2 id="lh">سجل اليوم</h2></div>
@@ -187,7 +206,7 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
  .ph{display:block;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:14px}
  .ph b{font-size:22px;display:block}.ph span{font-size:13px}
  .hd h2{font-size:20px}
- .mk{grid-template-columns:repeat(3,1fr)!important;gap:8px}
+ .mk{grid-template-columns:repeat(4,1fr)!important;gap:8px}
  .mk div,.mk .t{background:#fff!important;color:#000!important;border:1.5px solid #000!important}
  table{background:#fff;border:1px solid #000;font-size:13px}
  th,td{border:1px solid #000!important;color:#000!important;background:#fff!important;padding:6px 8px}
@@ -198,7 +217,7 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 <section class="pg" id="p-month">
  <div class="ph"><b>مكتب عباس السراي</b><span id="pdt"></span></div>
  <div class="hd"><h2 id="mh">الشهر</h2><div class="noprint" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><div style="width:200px"><label for="mo">اختر الشهر</label><input type="month" id="mo"></div><button class="b1" id="mprint">طباعة التقرير</button></div></div>
- <div class="mk"><div><span>مجموع ربح الرصيد</span><b class="num" id="mc">0</b></div><div><span>مجموع ربح المواد</span><b class="num" id="mi">0</b></div><div class="t"><span>المجموع الكلي للشهر</span><b class="num" id="mt">0</b></div></div>
+ <div class="mk"><div><span>مجموع ربح الرصيد</span><b class="num" id="mc">0</b></div><div><span>مجموع ربح المواد</span><b class="num" id="mi">0</b></div><div><span>مجموع ربح السحب</span><b class="num" id="mpr">0</b></div><div class="t"><span>المجموع الكلي للشهر</span><b class="num" id="mt">0</b></div></div>
  <div class="scroll" id="monw"></div>
 </section>
 
@@ -252,11 +271,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pad=n=>String(n).padStart(2,'0');
 const ld=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function defCfg(){return{prices:{asia:{},atheer:{}},items:[]}}
+function defCfg(){return{prices:{asia:{},atheer:{}},items:[],prints:[]}}
 let S={cfg:defCfg(),days:{}};
 try{const r=JSON.parse(localStorage.getItem(LK)||'null');if(r&&r.cfg)S=r}catch(e){}
 fixCfg();
-function fixCfg(){const d=defCfg();S.cfg.prices=S.cfg.prices||d.prices;for(const c in d.prices){S.cfg.prices[c]=S.cfg.prices[c]||{};for(const k of DENS[c]||DEN){const p=S.cfg.prices[c][k];if(p&&+p.s===k&&+p.b===k)delete S.cfg.prices[c][k]}}S.cfg.items=S.cfg.items||[];S.days=S.days||{}}
+function fixCfg(){const d=defCfg();S.cfg.prices=S.cfg.prices||d.prices;for(const c in d.prices){S.cfg.prices[c]=S.cfg.prices[c]||{};for(const k of DENS[c]||DEN){const p=S.cfg.prices[c][k];if(p&&+p.s===k&&+p.b===k)delete S.cfg.prices[c][k]}}S.cfg.items=S.cfg.items||[];S.cfg.prints=S.cfg.prints||[];S.days=S.days||{}}
 let co='asia',den=1000,pco='asia',db=null,col=null,ready=false;
 $('dt').value=ld(new Date());$('mo').value=ld(new Date()).slice(0,7);
 const D=()=>$('dt').value||ld(new Date());
@@ -289,7 +308,8 @@ async function initDb(){
 
 /* ---------- sums ---------- */
 const prof=x=>(x.s-x.b)*x.q;
-function daySum(k){let c=0,i=0,n=0;for(const x of S.days[k]||[]){n++;if(x.t==='c')c+=prof(x);else i+=prof(x)}return{c,i,n}}
+function daySum(k){let c=0,i=0,p=0,n=0;for(const x of S.days[k]||[]){n++;if(x.t==='c')c+=prof(x);else if(x.t==='p')p+=prof(x);else i+=prof(x)}return{c,i,p,n,t:c+i+p}}
+const tagC=x=>x.t==='c'?esc(x.c):x.t==='p'?'pr':'it',tagN=x=>x.t==='c'?'رصيد':x.t==='p'?'سحب':'مادة';
 
 /* ---------- card (رصيد) ---------- */
 function renderDens(){if(!DENS[co].includes(den))den=DENS[co][0];$('dens').innerHTML=DENS[co].map(d=>`<option value="${d}"${d===den?' selected':''}>${fmt(d)}${S.cfg.prices[co][d]?'  ✓':''}</option>`).join('')}
@@ -320,26 +340,43 @@ $('idel').onclick=()=>{const x=curItem(),b=$('idel');if(!x)return;if(!b.classLis
 $('nadd').onclick=()=>{const n=$('nn').value.trim();if(!n){toast('اكتب اسم المادة');$('nn').focus();return}
  const x={id:uid(),n,s:+$('ns').value||0,b:+$('nb').value||0};S.cfg.items.push(x);put('cfg');$('nn').value=$('ns').value=$('nb').value='';$('isrch').value='';renderISel(x.id);renderSet();toast('أُضيفت: '+n)};
 
+/* ---------- prints (سحب) ---------- */
+function renderPSel(keep){const q=norm($('psrch').value);const all=S.cfg.prints;const it=q?all.filter(x=>norm(x.n).includes(q)):all;const cur=keep||$('psel').value;
+ $('psel').innerHTML=it.length?it.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join(''):(all.length?'<option value="">ما لكيت شي بهذا الاسم</option>':'<option value="">لا توجد أنواع سحب بعد — أضف من الأسفل</option>');
+ $('pcnt').textContent=q&&all.length?'('+it.length+' من '+all.length+')':'';
+ if(it.some(x=>x.id===cur))$('psel').value=cur;loadPrint();if(!all.length)$('newp').open=true}
+$('psrch').oninput=()=>renderPSel();
+function curPrint(){return S.cfg.prints.find(x=>x.id===$('psel').value)}
+function loadPrint(){const x=curPrint();$('ps').value=x?x.s:'';$('pb').value=x?x.b:'';$('pq').value=1;calcP()}
+function calcP(){const v=(+$('ps').value-+$('pb').value)*Math.max(1,+$('pq').value||1);$('pp').textContent=fmt(v);$('pp').classList.toggle('neg',v<0)}
+$('psel').onchange=loadPrint;for(const i of['ps','pb','pq'])$(i).oninput=calcP;
+$('pfix').onclick=()=>{const x=curPrint();if(!x)return;x.s=+$('ps').value||0;x.b=+$('pb').value||0;put('cfg');renderSet();toast('تم تثبيت سعر '+x.n)};
+$('padd').onclick=()=>{if(!payOK('p'))return;const x=curPrint();if(!x){toast('اختر نوع السحب أولاً');return}add({t:'p',n:x.n,s:+$('ps').value||0,b:+$('pb').value||0,q:Math.max(1,+$('pq').value||1)});loadPrint()};
+$('pdel').onclick=()=>{const x=curPrint(),b=$('pdel');if(!x)return;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='تأكيد حذف '+x.n+'؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف من قائمة السحب'},3000);return}
+ S.cfg.prints=S.cfg.prints.filter(y=>y.id!==x.id);put('cfg');b.classList.remove('sure');b.textContent='حذف من قائمة السحب';renderPSel();toast('حُذفت: '+x.n)};
+$('pnadd').onclick=()=>{const n=$('pn').value.trim();if(!n){toast('اكتب اسم نوع السحب');$('pn').focus();return}
+ const x={id:uid(),n,s:+$('pns').value||0,b:+$('pnb').value||0};S.cfg.prints.push(x);put('cfg');$('pn').value=$('pns').value=$('pnb').value='';$('psrch').value='';renderPSel(x.id);renderSet();toast('أُضيفت: '+n)};
+
 /* ---------- add / delete ---------- */
-function add(x){const k=D();x.id=uid();x.tm=Date.now();const pp=x.t==='i'?'i':'c';if(PAY[pp]){x.pay='debt';x.cust=PAY[pp];PAY[pp]=null;setPay(pp,'cash');$(pp+'cust').value='';renderCusts()}(S.days[k]=S.days[k]||[]).push(x);put('day',k);renderTop();renderLog();renderMonth();
+function add(x){const k=D();x.id=uid();x.tm=Date.now();const pp=x.t==='i'?'i':x.t==='p'?'p':'c';if(PAY[pp]){x.pay='debt';x.cust=PAY[pp];PAY[pp]=null;setPay(pp,'cash');$(pp+'cust').value='';renderCusts()}(S.days[k]=S.days[k]||[]).push(x);put('day',k);renderTop();renderLog();renderMonth();
  const b=$('kt');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');toast('أُضيف: '+x.n+' × '+x.q+' — ربح '+fmt(prof(x)))}
 function delSale(id){const k=D();S.days[k]=(S.days[k]||[]).filter(x=>x.id!==id);put('day',k);renderCusts();renderTop();renderLog();renderMonth()}
 
 /* ---------- views ---------- */
-function renderTop(){const s=daySum(D());$('kc').textContent=fmt(s.c);$('ki').textContent=fmt(s.i);$('kt').textContent=fmt(s.c+s.i)}
+function renderTop(){const s=daySum(D());$('kc').textContent=fmt(s.c);$('ki').textContent=fmt(s.i);$('kpr').textContent=fmt(s.p);$('kt').textContent=fmt(s.t)}
 function renderRecent(){const L=(S.days[D()]||[]).slice(-8).reverse();
- $('recent').innerHTML=L.length?L.map(x=>{const t=new Date(x.tm);return`<div class="rc"><span class="tg ${x.t==='c'?esc(x.c):'it'}">${x.t==='c'?'رصيد':'مادة'}</span><div class="i">${esc(x.n)} × <span class="num">${fmt(x.q)}</span>${x.pay==='debt'?` <span class="tg debt">دين: ${esc(x.cust)}</span>`:''}<small>بيع <span class="num">${fmt(x.s)}</span> · شراء <span class="num">${fmt(x.b)}</span> · <span class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</span></small></div><b class="num">${fmt(prof(x))}</b><button class="del" data-id="${esc(x.id)}">حذف</button></div>`}).join(''):'<p class="note">ما بي مبيعات بهذا اليوم بعد.</p>'}
+ $('recent').innerHTML=L.length?L.map(x=>{const t=new Date(x.tm);return`<div class="rc"><span class="tg ${tagC(x)}">${tagN(x)}</span><div class="i">${esc(x.n)} × <span class="num">${fmt(x.q)}</span>${x.pay==='debt'?` <span class="tg debt">دين: ${esc(x.cust)}</span>`:''}<small>بيع <span class="num">${fmt(x.s)}</span> · شراء <span class="num">${fmt(x.b)}</span> · <span class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</span></small></div><b class="num">${fmt(prof(x))}</b><button class="del" data-id="${esc(x.id)}">حذف</button></div>`}).join(''):'<p class="note">ما بي مبيعات بهذا اليوم بعد.</p>'}
 function renderLog(){const k=D(),L=S.days[k]||[],s=daySum(k);renderRecent();$('lh').textContent='سجل يوم '+k;
  if(!L.length){$('logw').innerHTML='<div class="empty">لا توجد مبيعات في هذا اليوم.</div>';return}
  $('logw').innerHTML=`<table><thead><tr><th>الوقت</th><th>البيع</th><th class="n">العدد</th><th class="n">البيع</th><th class="n">الشراء</th><th class="n">الربح</th><th></th></tr></thead><tbody>${
- L.slice().reverse().map(x=>{const t=new Date(x.tm);return`<tr><td class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</td><td><span class="tg ${x.t==='c'?esc(x.c):'it'}">${x.t==='c'?'رصيد':'مادة'}</span> ${esc(x.n)}</td><td class="n num">${fmt(x.q)}</td><td class="n num">${fmt(x.s)}</td><td class="n num">${fmt(x.b)}</td><td class="n num"><b>${fmt(prof(x))}</b></td><td><button class="del" data-id="${esc(x.id)}">حذف</button></td></tr>`}).join('')
- }</tbody><tfoot><tr><td colspan="5">ربح الرصيد <span class="num">${fmt(s.c)}</span> · ربح المواد <span class="num">${fmt(s.i)}</span></td><td class="n num">${fmt(s.c+s.i)}</td><td></td></tr></tfoot></table>`}
+ L.slice().reverse().map(x=>{const t=new Date(x.tm);return`<tr><td class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</td><td><span class="tg ${tagC(x)}">${tagN(x)}</span> ${esc(x.n)}</td><td class="n num">${fmt(x.q)}</td><td class="n num">${fmt(x.s)}</td><td class="n num">${fmt(x.b)}</td><td class="n num"><b>${fmt(prof(x))}</b></td><td><button class="del" data-id="${esc(x.id)}">حذف</button></td></tr>`}).join('')
+ }</tbody><tfoot><tr><td colspan="5">ربح الرصيد <span class="num">${fmt(s.c)}</span> · ربح المواد <span class="num">${fmt(s.i)}</span> · ربح السحب <span class="num">${fmt(s.p)}</span></td><td class="n num">${fmt(s.t)}</td><td></td></tr></tfoot></table>`}
 $('recent').onclick=$('logw').onclick=e=>{const b=e.target.closest('.del');if(!b)return;if(b.classList.contains('sure'))delSale(b.dataset.id);else{b.classList.add('sure');b.textContent='تأكيد؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000)}};
 function renderMonth(){const m=$('mo').value;$('mh').textContent='تقرير شهر '+m;
  const ks=Object.keys(S.days).filter(k=>k.slice(0,7)===m&&(S.days[k]||[]).length).sort();let C=0,I=0;
- const rows=ks.map(k=>{const s=daySum(k);C+=s.c;I+=s.i;return`<tr><td class="num">${esc(k)}</td><td class="n num">${fmt(s.n)}</td><td class="n num">${fmt(s.c)}</td><td class="n num">${fmt(s.i)}</td><td class="n num"><b>${fmt(s.c+s.i)}</b></td></tr>`}).join('');
- $('mc').textContent=fmt(C);$('mi').textContent=fmt(I);$('mt').textContent=fmt(C+I);
- $('monw').innerHTML=ks.length?`<table><thead><tr><th>التاريخ</th><th class="n">عدد المبيعات</th><th class="n">ربح الرصيد</th><th class="n">ربح المواد</th><th class="n">مجموع اليوم</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>المجموع</td><td></td><td class="n num">${fmt(C)}</td><td class="n num">${fmt(I)}</td><td class="n num">${fmt(C+I)}</td></tr></tfoot></table>`:'<div class="empty">لا توجد مبيعات في هذا الشهر.</div>'}
+ let P=0;const rows=ks.map(k=>{const s=daySum(k);C+=s.c;I+=s.i;P+=s.p;return`<tr><td class="num">${esc(k)}</td><td class="n num">${fmt(s.n)}</td><td class="n num">${fmt(s.c)}</td><td class="n num">${fmt(s.i)}</td><td class="n num">${fmt(s.p)}</td><td class="n num"><b>${fmt(s.t)}</b></td></tr>`}).join('');
+ $('mc').textContent=fmt(C);$('mi').textContent=fmt(I);$('mpr').textContent=fmt(P);$('mt').textContent=fmt(C+I+P);
+ $('monw').innerHTML=ks.length?`<table><thead><tr><th>التاريخ</th><th class="n">عدد المبيعات</th><th class="n">ربح الرصيد</th><th class="n">ربح المواد</th><th class="n">ربح السحب</th><th class="n">مجموع اليوم</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>المجموع</td><td></td><td class="n num">${fmt(C)}</td><td class="n num">${fmt(I)}</td><td class="n num">${fmt(P)}</td><td class="n num">${fmt(C+I+P)}</td></tr></tfoot></table>`:'<div class="empty">لا توجد مبيعات في هذا الشهر.</div>'}
 $('mo').onchange=renderMonth;
 $('mprint').onclick=()=>{const d=new Date();$('pdt').textContent='تاريخ الطباعة: '+ld(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());renderMonth();try{window.print()}catch(e){toast('الطباعة ما اشتغلت على هذا الجهاز')}};
 function renderSet(){}
@@ -357,13 +394,13 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const 
 function shift(n){const d=new Date(D()+'T12:00:00');d.setDate(d.getDate()+n);$('dt').value=ld(d);dateCh()}
 function dateCh(){$('mo').value=D().slice(0,7);renderTop();renderLog();renderMonth()}
 $('dt').onchange=dateCh;$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=()=>{$('dt').value=ld(new Date());dateCh()};
-function renderAll(){renderDens();loadCard();renderISel();renderTop();renderLog();renderMonth();renderSet()}
+function renderAll(){renderDens();loadCard();renderISel();renderPSel();renderTop();renderLog();renderMonth();renderSet()}
 
 
 /* ---------- debts ---------- */
-const PAY={c:null,i:null};
+const PAY={c:null,i:null,p:null};
 function setPay(p,v){for(const b of $(p+'pay').children)b.classList.toggle('on',b.dataset.v===v);$(p+'cw').hidden=v!=='debt';$(p+'pay').dataset.v=v}
-for(const p of['c','i'])$(p+'pay').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPay(p,b.dataset.v);if(b.dataset.v==='debt')$(p+'cust').focus()};
+for(const p of['c','i','p'])$(p+'pay').onclick=e=>{const b=e.target.closest('button');if(!b)return;setPay(p,b.dataset.v);if(b.dataset.v==='debt')$(p+'cust').focus()};
 function payOK(p){PAY[p]=null;if($(p+'pay').dataset.v!=='debt')return true;const n=$(p+'cust').value.trim().replace(/\s+/g,' ');
  if(!n){toast('اكتب اسم الزبون');$(p+'cust').focus();return false}const ex=custNames().find(x=>norm(x)===norm(n));PAY[p]=ex||n;return true}
 const hm=t=>{if(!t)return'';const d=new Date(t);return`<small style="display:block;color:var(--mu)">${pad(d.getHours())}:${pad(d.getMinutes())}</small>`};
