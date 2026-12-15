@@ -246,6 +246,13 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 <section class="pg" id="p-debt">
  <div class="hd"><h2>الديون</h2></div>
  <div class="mk"><div class="t"><span>مجموع الديون الباقية</span><b class="num" id="dtot">0</b></div><div><span>عدد الزبائن المدينين</span><b class="num" id="dn">0</b></div><div><label for="dsr">بحث عن زبون</label><input id="dsr" type="search" placeholder="اكتب الاسم"></div></div>
+ <details class="card newd" id="oldd" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800;font-size:18px;min-height:36px">+ إضافة دين قديم</summary>
+  <p class="note" style="margin-top:4px">للديون اللي كانت مسجلة قبل البرنامج (بالدفتر). تنضاف على حساب الزبون وما تدخل بالأرباح.</p>
+  <div style="margin-top:8px"><label for="ocust">اسم الزبون</label><input id="ocust" list="custs" autocomplete="off" placeholder="اكتب الاسم أو اختاره"></div>
+  <div class="f3" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px"><div><label for="oamt">مبلغ الدين</label><input id="oamt" type="number" inputmode="numeric" min="0"></div><div><label for="odate">التاريخ</label><input id="odate" type="date"></div></div>
+  <div style="margin-top:8px"><label for="onote">ملاحظة (اختياري)</label><input id="onote" placeholder="مثلاً: دين قديم من الدفتر"></div>
+  <button class="b1" id="oadd" style="width:100%;margin-top:10px">حفظ الدين القديم</button>
+ </details>
  <div id="dlist"></div>
 </section>
 <section class="pg bk" id="p-bk"><div class="card">
@@ -275,7 +282,7 @@ function defCfg(){return{prices:{asia:{},atheer:{}},items:[],prints:[]}}
 let S={cfg:defCfg(),days:{}};
 try{const r=JSON.parse(localStorage.getItem(LK)||'null');if(r&&r.cfg)S=r}catch(e){}
 fixCfg();
-function fixCfg(){const d=defCfg();S.cfg.prices=S.cfg.prices||d.prices;for(const c in d.prices){S.cfg.prices[c]=S.cfg.prices[c]||{};for(const k of DENS[c]||DEN){const p=S.cfg.prices[c][k];if(p&&+p.s===k&&+p.b===k)delete S.cfg.prices[c][k]}}S.cfg.items=S.cfg.items||[];S.cfg.prints=S.cfg.prints||[];S.days=S.days||{}}
+function fixCfg(){const d=defCfg();S.cfg.prices=S.cfg.prices||d.prices;for(const c in d.prices){S.cfg.prices[c]=S.cfg.prices[c]||{};for(const k of DENS[c]||DEN){const p=S.cfg.prices[c][k];if(p&&+p.s===k&&+p.b===k)delete S.cfg.prices[c][k]}}S.cfg.items=S.cfg.items||[];S.cfg.prints=S.cfg.prints||[];S.cfg.olds=S.cfg.olds||[];S.days=S.days||{}}
 let co='asia',den=1000,pco='asia',db=null,col=null,ready=false;
 $('dt').value=ld(new Date());$('mo').value=ld(new Date()).slice(0,7);
 const D=()=>$('dt').value||ld(new Date());
@@ -413,10 +420,12 @@ function payOK(p){PAY[p]=null;if($(p+'pay').dataset.v!=='debt')return true;const
  if(!n){toast('اكتب اسم الزبون');$(p+'cust').focus();return false}const ex=custNames().find(x=>norm(x)===norm(n));PAY[p]=ex||n;return true}
 const hm=t=>{if(!t)return'';const d=new Date(t);return`<small style="display:block;color:var(--mu)">${pad(d.getHours())}:${pad(d.getMinutes())}</small>`};
 const amtOf=x=>x.c==='master'?(+x.a||0)+(+x.s||0):x.s*x.q;
-function custNames(){const m=new Map();for(const k in S.days)for(const x of S.days[k]||[])if(x.pay==='debt'&&x.cust)m.set(norm(x.cust),x.cust);return[...m.values()]}
+function custNames(){const m=new Map();for(const k in S.days)for(const x of S.days[k]||[])if(x.pay==='debt'&&x.cust)m.set(norm(x.cust),x.cust);for(const o of S.cfg.olds||[])if(!m.has(norm(o.cust)))m.set(norm(o.cust),o.cust);return[...m.values()]}
 function renderCusts(){$('custs').innerHTML=custNames().map(n=>`<option value="${esc(n)}">`).join('')}
 function debts(){const m=new Map();const g=n=>{const k=norm(n);if(!m.has(k))m.set(k,{name:n,buys:[],pays:[],tot:0,paid:0});return m.get(k)};
  for(const k of Object.keys(S.days).sort())for(const x of S.days[k]||[])if(x.pay==='debt'&&x.cust){const d=g(x.cust);d.buys.push({date:k,tm:x.tm,n:x.n,q:x.q,a:amtOf(x)});d.tot+=amtOf(x)}
+ for(const o of S.cfg.olds||[]){const d=g(o.cust);d.buys.push({date:o.date,tm:0,n:'دين قديم'+(o.note?' — '+o.note:''),q:1,a:o.amt,old:o.id});d.tot+=o.amt}
+ for(const d of m.values())d.buys.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.tm||0)-(b.tm||0));
  for(const p of S.cfg.pays||[]){const d=m.get(norm(p.cust));if(d){d.pays.push(p);d.paid+=p.amt}}
  return[...m.values()].map(d=>(d.rem=d.tot-d.paid,d))}
 let openC=null;
@@ -424,14 +433,21 @@ function renderDebt(){const q=norm($('dsr').value);const all=debts();const L=all
  $('dtot').textContent=fmt(all.reduce((s,d)=>s+Math.max(0,d.rem),0));$('dn').textContent=fmt(all.filter(d=>d.rem>0).length);
  $('dlist').innerHTML=L.length?L.map(d=>`<details class="dc" data-c="${esc(norm(d.name))}"${openC===norm(d.name)?' open':''}><summary><b>${esc(d.name)}</b><span class="r num${d.rem<=0?' z':''}">${d.rem<=0?'مسدد':fmt(d.rem)}</span></summary><div class="in">
  <div class="scroll"><table><thead><tr><th>التاريخ</th><th>شنو اشترى</th><th class="n">المبلغ</th></tr></thead><tbody>${
- d.buys.map(b=>`<tr><td class="num">${esc(b.date)}${hm(b.tm)}</td><td>${esc(b.n)}${b.q>1?' × '+fmt(b.q):''}</td><td class="n num">${fmt(b.a)}</td></tr>`).join('')}${
+ d.buys.map(b=>`<tr><td class="num">${esc(b.date)}${hm(b.tm)}</td><td>${esc(b.n)}${b.q>1?' × '+fmt(b.q):''}${b.old?` <button class="del" data-od="${esc(b.old)}" style="min-height:30px;padding:0 8px;font-size:12px">حذف</button>`:''}</td><td class="n num">${fmt(b.a)}</td></tr>`).join('')}${
  d.pays.map(p=>`<tr class="paid"><td class="num">${esc(p.date)}${hm(p.tm)}</td><td>تسديد <button class="del" data-dp="${esc(p.id)}" style="min-height:30px;padding:0 8px;font-size:12px">حذف</button></td><td class="n num">-${fmt(p.amt)}</td></tr>`).join('')
  }</tbody><tfoot><tr><td colspan="2">الباقي عليه</td><td class="n num">${fmt(d.rem)}</td></tr></tfoot></table></div>
  ${d.rem>0?`<div class="row" style="align-items:end"><div style="flex:1;min-width:140px"><label>مبلغ التسديد</label><input type="number" inputmode="numeric" class="pamt" placeholder="${fmt(d.rem)}"></div><button class="b1" data-pay="1">تسديد</button><button class="b2" data-full="1">سدد الكل</button></div>`:''}
  </div></details>`).join(''):'<div class="empty">ما بي ديون. لما تبيع بالدين ويّا اسم الزبون يطلع هنا.</div>'}
 $('dsr').oninput=renderDebt;
+$('odate').value=ld(new Date());
+$('oadd').onclick=()=>{let n=$('ocust').value.trim().replace(/\s+/g,' ');if(!n){toast('اكتب اسم الزبون');$('ocust').focus();return}
+ const a=+$('oamt').value||0;if(a<=0){toast('اكتب مبلغ الدين');$('oamt').focus();return}
+ const ex=custNames().find(x=>norm(x)===norm(n));if(ex)n=ex;
+ (S.cfg.olds=S.cfg.olds||[]).push({id:uid(),cust:n,amt:a,date:$('odate').value||ld(new Date()),note:$('onote').value.trim()});put('cfg');
+ $('ocust').value=$('oamt').value=$('onote').value='';$('odate').value=ld(new Date());openC=norm(n);renderCusts();renderDebt();toast('أُضيف دين قديم '+fmt(a)+' على '+n)};
 $('dlist').addEventListener('toggle',e=>{const d=e.target;if(d.open)openC=d.dataset.c;else if(openC===d.dataset.c)openC=null},true);
 $('dlist').onclick=e=>{const box=e.target.closest('.dc');if(!box)return;const d=debts().find(x=>norm(x.name)===box.dataset.c);if(!d)return;
+ const od=e.target.closest('[data-od]');if(od){if(!od.classList.contains('sure')){od.classList.add('sure');od.textContent='تأكيد؟';return}S.cfg.olds=(S.cfg.olds||[]).filter(o=>o.id!==od.dataset.od);put('cfg');openC=box.dataset.c;renderCusts();renderDebt();toast('حُذف الدين القديم');return}
  const dp=e.target.closest('[data-dp]');if(dp){if(!dp.classList.contains('sure')){dp.classList.add('sure');dp.textContent='تأكيد؟';return}S.cfg.pays=(S.cfg.pays||[]).filter(p=>p.id!==dp.dataset.dp);put('cfg');renderDebt();return}
  let a=0;if(e.target.closest('[data-full]'))a=d.rem;else if(e.target.closest('[data-pay]')){a=+box.querySelector('.pamt').value||0;if(a<=0){toast('اكتب مبلغ التسديد');box.querySelector('.pamt').focus();return}}else return;
  a=Math.min(a,d.rem);(S.cfg.pays=S.cfg.pays||[]).push({id:uid(),cust:d.name,amt:a,date:ld(new Date()),tm:Date.now()});put('cfg');openC=box.dataset.c;renderDebt();toast('تسدد '+fmt(a)+' من '+d.name)};
