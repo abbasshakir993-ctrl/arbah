@@ -163,7 +163,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
   </details>
  </div>
 </div>
-<div class="card" style="margin-top:14px"><h2>آخر المبيعات <small class="note" style="margin:0">اضغط «حذف» مرتين لحذف بيع غلط</small></h2><div id="recent"></div></div>
+<div class="card" style="margin-top:14px"><h2>آخر المبيعات <small class="note" style="margin:0">«تعديل» لتصحيح البيع · «حذف» مرتين لحذفه</small></h2><div id="recent"></div></div>
 </section>
 <style>
 .rc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
@@ -181,6 +181,15 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 .tg.asia{background:var(--as)}.tg.pr{background:#8a4b12}.b1.pr2{background:#8a4b12;color:#fff}.tg.master{background:var(--ms)}.tg.atheer{background:var(--at)}.tg.it{background:#5b5953}
 .del{background:transparent;color:var(--bd);border:1.5px solid currentColor;min-height:36px;padding:2px 10px;font-size:14px}
 .del.sure{background:var(--bd);color:#fff}
+.ed{background:transparent;color:var(--ink);border:1.5px solid var(--ln);min-height:36px;padding:2px 10px;font-size:14px}
+.acts{display:flex;flex-direction:column;gap:6px}
+#edlg{border:0;border-radius:16px;padding:18px;width:min(420px,92vw);background:var(--pn);color:var(--ink)}
+#edlg::backdrop{background:rgba(0,0,0,.55)}
+#edlg h3{margin:0 0 12px;font-size:20px}
+#edlg label{margin-top:10px}
+#edlg .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#edlg .eb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+#edlg .pv{margin-top:12px;font-size:15px}#edlg .pv b{font-size:22px;color:var(--gd)}#edlg .pv b.neg{color:var(--bd)}
 .empty{padding:30px;text-align:center;color:var(--mu);background:var(--pn);border-radius:14px}
 .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:12px}
 .hd h2{margin:0;font-size:22px}
@@ -227,6 +236,15 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 </style>
 
 <datalist id="custs"></datalist>
+<dialog id="edlg"><h3>تعديل البيع</h3>
+<label>الاسم<input id="en"></label>
+<div id="eaw" hidden><label>مبلغ التحويل<input id="ea" class="num" type="number" inputmode="numeric"></label></div>
+<div class="row"><div><label>العدد</label><input id="eq" class="num" type="number" inputmode="numeric" min="1"></div><div><label>سعر البيع</label><input id="es" class="num" type="number" inputmode="numeric"></div><div><label>سعر الشراء</label><input id="eb" class="num" type="number" inputmode="numeric"></div></div>
+<label>الدفع</label><div class="pay" id="epay"><button type="button" data-v="cash">نقد</button><button type="button" data-v="debt">دين</button></div>
+<div id="ecw" hidden><label>اسم الزبون<input id="ecust" list="custs" autocomplete="off"></label></div>
+<div class="pv">الربح: <b class="num" id="ep">0</b></div>
+<div class="eb"><button type="button" class="ed" id="ecan">إلغاء</button><button type="button" class="b1" id="esave">حفظ التعديل</button></div>
+</dialog>
 <style>
 .paybox{margin-top:12px}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -369,16 +387,34 @@ function add(x){const k=D();x.id=uid();x.tm=Date.now();const pp=x.t==='i'?'i':x.
  const b=$('kt');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');toast('أُضيف: '+x.n+' × '+x.q+' — ربح '+fmt(prof(x)))}
 function delSale(id){const k=D();S.days[k]=(S.days[k]||[]).filter(x=>x.id!==id);put('day',k);renderCusts();renderTop();renderLog();renderMonth()}
 
+let EID=null;
+function eSetPay(v){for(const b of $('epay').children)b.classList.toggle('on',b.dataset.v===v);$('epay').dataset.v=v;$('ecw').hidden=v!=='debt'}
+function eCalc(){const v=(+$('es').value-+$('eb').value)*Math.max(1,+$('eq').value||1);$('ep').textContent=fmt(v);$('ep').classList.toggle('neg',v<0)}
+function editSale(id){const x=(S.days[D()]||[]).find(y=>y.id===id);if(!x)return;EID=id;
+ const M=x.c==='master';$('eaw').hidden=!M;$('ea').value=M?(+x.a||0):'';$('en').value=x.n;$('eq').value=x.q;$('es').value=x.s;$('eb').value=x.b;$('ecust').value=x.cust||'';eSetPay(x.pay==='debt'?'debt':'cash');eCalc();
+ const d=$('edlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function eClose(){EID=null;const d=$('edlg');if(d.close)d.close();else d.removeAttribute('open')}
+$('epay').onclick=e=>{const b=e.target.closest('button');if(b)eSetPay(b.dataset.v)};
+$('eq').oninput=$('es').oninput=$('eb').oninput=eCalc;
+$('ecan').onclick=eClose;
+$('esave').onclick=()=>{const k=D(),x=(S.days[k]||[]).find(y=>y.id===EID);if(!x){eClose();return}
+ const n=$('en').value.trim();if(!n){toast('اكتب الاسم');$('en').focus();return}
+ const debt=$('epay').dataset.v==='debt',c=$('ecust').value.trim().replace(/\s+/g,' ');
+ if(debt&&!c){toast('اكتب اسم الزبون');$('ecust').focus();return}
+ if(x.c==='master'){const oa=+x.a||0,na=+$('ea').value||0;if(n==='تحويل ماستر'+(oa?' '+fmt(oa):''))x.n='تحويل ماستر'+(na?' '+fmt(na):'');else x.n=n;x.a=na}else x.n=n;x.q=Math.max(1,+$('eq').value||1);x.s=+$('es').value||0;x.b=+$('eb').value||0;
+ if(debt){x.pay='debt';x.cust=c}else{delete x.pay;delete x.cust}
+ put('day',k);eClose();renderCusts();renderTop();renderLog();renderMonth();toast('تم التعديل — ربح '+fmt(prof(x)))};
+
 /* ---------- views ---------- */
 function renderTop(){const s=daySum(D());$('kc').textContent=fmt(s.c);$('ki').textContent=fmt(s.i);$('kpr').textContent=fmt(s.p);$('kt').textContent=fmt(s.t)}
 function renderRecent(){const L=(S.days[D()]||[]).slice(-8).reverse();
- $('recent').innerHTML=L.length?L.map(x=>{const t=new Date(x.tm);return`<div class="rc"><span class="tg ${tagC(x)}">${tagN(x)}</span><div class="i">${esc(x.n)} × <span class="num">${fmt(x.q)}</span>${x.pay==='debt'?` <span class="tg debt">دين: ${esc(x.cust)}</span>`:''}<small>بيع <span class="num">${fmt(x.s)}</span> · شراء <span class="num">${fmt(x.b)}</span> · <span class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</span></small></div><b class="num">${fmt(prof(x))}</b><button class="del" data-id="${esc(x.id)}">حذف</button></div>`}).join(''):'<p class="note">ما بي مبيعات بهذا اليوم بعد.</p>'}
+ $('recent').innerHTML=L.length?L.map(x=>{const t=new Date(x.tm);return`<div class="rc"><span class="tg ${tagC(x)}">${tagN(x)}</span><div class="i">${esc(x.n)} × <span class="num">${fmt(x.q)}</span>${x.pay==='debt'?` <span class="tg debt">دين: ${esc(x.cust)}</span>`:''}<small>بيع <span class="num">${fmt(x.s)}</span> · شراء <span class="num">${fmt(x.b)}</span> · <span class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</span></small></div><b class="num">${fmt(prof(x))}</b><span class="acts"><button class="ed" data-id="${esc(x.id)}">تعديل</button><button class="del" data-id="${esc(x.id)}">حذف</button></span></div>`}).join(''):'<p class="note">ما بي مبيعات بهذا اليوم بعد.</p>'}
 function renderLog(){const k=D(),L=S.days[k]||[],s=daySum(k);renderRecent();$('lh').textContent='سجل يوم '+k;
  if(!L.length){$('logw').innerHTML='<div class="empty">لا توجد مبيعات في هذا اليوم.</div>';return}
  $('logw').innerHTML=`<table><thead><tr><th>الوقت</th><th>البيع</th><th class="n">العدد</th><th class="n">البيع</th><th class="n">الشراء</th><th class="n">الربح</th><th></th></tr></thead><tbody>${
- L.slice().reverse().map(x=>{const t=new Date(x.tm);return`<tr><td class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</td><td><span class="tg ${tagC(x)}">${tagN(x)}</span> ${esc(x.n)}</td><td class="n num">${fmt(x.q)}</td><td class="n num">${fmt(x.s)}</td><td class="n num">${fmt(x.b)}</td><td class="n num"><b>${fmt(prof(x))}</b></td><td><button class="del" data-id="${esc(x.id)}">حذف</button></td></tr>`}).join('')
+ L.slice().reverse().map(x=>{const t=new Date(x.tm);return`<tr><td class="num">${pad(t.getHours())}:${pad(t.getMinutes())}</td><td><span class="tg ${tagC(x)}">${tagN(x)}</span> ${esc(x.n)}</td><td class="n num">${fmt(x.q)}</td><td class="n num">${fmt(x.s)}</td><td class="n num">${fmt(x.b)}</td><td class="n num"><b>${fmt(prof(x))}</b></td><td><span class="acts"><button class="ed" data-id="${esc(x.id)}">تعديل</button><button class="del" data-id="${esc(x.id)}">حذف</button></span></td></tr>`}).join('')
  }</tbody><tfoot><tr><td colspan="5">ربح الرصيد <span class="num">${fmt(s.c)}</span> · ربح المواد <span class="num">${fmt(s.i)}</span> · ربح السحب <span class="num">${fmt(s.p)}</span></td><td class="n num">${fmt(s.t)}</td><td></td></tr></tfoot></table>`}
-$('recent').onclick=$('logw').onclick=e=>{const b=e.target.closest('.del');if(!b)return;if(b.classList.contains('sure'))delSale(b.dataset.id);else{b.classList.add('sure');b.textContent='تأكيد؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000)}};
+$('recent').onclick=$('logw').onclick=e=>{const eb=e.target.closest('.ed');if(eb){editSale(eb.dataset.id);return}const b=e.target.closest('.del');if(!b)return;if(b.classList.contains('sure'))delSale(b.dataset.id);else{b.classList.add('sure');b.textContent='تأكيد؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000)}};
 function renderMonth(){const m=$('mo').value;$('mh').textContent='تقرير شهر '+m;
  const ks=Object.keys(S.days).filter(k=>k.slice(0,7)===m&&(S.days[k]||[]).length).sort();let C=0,I=0;
  let P=0;const rows=ks.map(k=>{const s=daySum(k);C+=s.c;I+=s.i;P+=s.p;return`<tr><td class="num">${esc(k)}</td><td class="n num">${fmt(s.n)}</td><td class="n num">${fmt(s.c)}</td><td class="n num">${fmt(s.i)}</td><td class="n num">${fmt(s.p)}</td><td class="n num"><b>${fmt(s.t)}</b></td></tr>`}).join('');
