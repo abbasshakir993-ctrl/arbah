@@ -221,7 +221,13 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
  th,td{border:1px solid #000!important;color:#000!important;background:#fff!important;padding:6px 8px}
  tfoot td{background:#eee!important}
  .scroll{overflow:visible}
+ body.rcpt main>*:not(#prt),body.rcpt .top,body.rcpt .tabs{display:none!important}
+ body.rcpt #prt{display:block!important}
 }
+#prt{display:none}
+#prt .ph{display:block;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+#prt h2{font-size:20px;margin:0 0 10px}
+#prt .sum{margin-top:12px;font-size:16px;line-height:1.8}#prt .sum b{font-size:20px}
 </style>
 <section class="pg" id="p-month">
  <div class="ph"><b>مكتب عباس السراي</b><span id="pdt"></span></div>
@@ -262,7 +268,7 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 .tg.debt{background:var(--bd)}
 </style>
 <section class="pg" id="p-debt">
- <div class="hd"><h2>الديون</h2></div>
+ <div class="hd"><h2>الديون</h2><button class="b1" id="dprall">🖨 طباعة كل الديون</button></div>
  <div class="mk"><div class="t"><span>مجموع الديون الباقية</span><b class="num" id="dtot">0</b></div><div><span>عدد الزبائن المدينين</span><b class="num" id="dn">0</b></div><div><label for="dsr">بحث عن زبون</label><input id="dsr" type="search" placeholder="اكتب الاسم"></div></div>
  <details class="card newd" id="oldd" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800;font-size:18px;min-height:36px">+ إضافة دين قديم</summary>
   <p class="note" style="margin-top:4px">للديون اللي كانت مسجلة قبل البرنامج (بالدفتر). تنضاف على حساب الزبون وما تدخل بالأرباح.</p>
@@ -473,6 +479,7 @@ function renderDebt(){const q=norm($('dsr').value);const all=debts();const L=all
  d.pays.map(p=>`<tr class="paid"><td class="num">${esc(p.date)}${hm(p.tm)}</td><td>تسديد <button class="del" data-dp="${esc(p.id)}" style="min-height:30px;padding:0 8px;font-size:12px">حذف</button></td><td class="n num">-${fmt(p.amt)}</td></tr>`).join('')
  }</tbody><tfoot><tr><td colspan="2">الباقي عليه</td><td class="n num">${fmt(d.rem)}</td></tr></tfoot></table></div>
  ${d.rem>0?`<div class="row" style="align-items:end"><div style="flex:1;min-width:140px"><label>مبلغ التسديد</label><input type="number" inputmode="numeric" class="pamt" placeholder="${fmt(d.rem)}"></div><button class="b1" data-pay="1">تسديد</button><button class="b2" data-full="1">سدد الكل</button></div>`:''}
+ <button class="b2" data-prt="1" style="width:100%;margin-top:10px">🖨 طباعة وصل</button>
  </div></details>`).join(''):'<div class="empty">ما بي ديون. لما تبيع بالدين ويّا اسم الزبون يطلع هنا.</div>'}
 $('dsr').oninput=renderDebt;
 $('odate').value=ld(new Date());
@@ -485,9 +492,23 @@ $('dlist').addEventListener('toggle',e=>{const d=e.target;if(d.open)openC=d.data
 $('dlist').onclick=e=>{const box=e.target.closest('.dc');if(!box)return;const d=debts().find(x=>norm(x.name)===box.dataset.c);if(!d)return;
  const od=e.target.closest('[data-od]');if(od){if(!od.classList.contains('sure')){od.classList.add('sure');od.textContent='تأكيد؟';return}S.cfg.olds=(S.cfg.olds||[]).filter(o=>o.id!==od.dataset.od);put('cfg');openC=box.dataset.c;renderCusts();renderDebt();toast('حُذف الدين القديم');return}
  const dp=e.target.closest('[data-dp]');if(dp){if(!dp.classList.contains('sure')){dp.classList.add('sure');dp.textContent='تأكيد؟';return}S.cfg.pays=(S.cfg.pays||[]).filter(p=>p.id!==dp.dataset.dp);put('cfg');renderDebt();return}
+ if(e.target.closest('[data-prt]')){printOne(d);return}
  let a=0;if(e.target.closest('[data-full]'))a=d.rem;else if(e.target.closest('[data-pay]')){a=+box.querySelector('.pamt').value||0;if(a<=0){toast('اكتب مبلغ التسديد');box.querySelector('.pamt').focus();return}}else return;
  a=Math.min(a,d.rem);(S.cfg.pays=S.cfg.pays||[]).push({id:uid(),cust:d.name,amt:a,date:ld(new Date()),tm:Date.now()});put('cfg');openC=box.dataset.c;renderDebt();toast('تسدد '+fmt(a)+' من '+d.name)};
 renderCusts();
+/* ---------- receipts ---------- */
+function prtHead(){const d=new Date();return`<div class="ph"><b>مكتب عباس السراي</b><span>تاريخ الطباعة: <span class="num">${ld(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}</span></span></div>`}
+function doPrint(html){let w=$('prt');if(!w){w=document.createElement('section');w.id='prt';document.querySelector('main').appendChild(w)}
+ w.innerHTML=html;document.body.classList.add('rcpt');const off=()=>{document.body.classList.remove('rcpt');window.removeEventListener('afterprint',off)};window.addEventListener('afterprint',off);
+ try{window.print()}catch(e){toast('الطباعة ما اشتغلت على هذا الجهاز')}setTimeout(off,60000)}
+function printOne(d){doPrint(prtHead()+`<h2>وصل حساب: ${esc(d.name)}</h2><table><thead><tr><th>التاريخ</th><th>التفاصيل</th><th class="n">المبلغ</th></tr></thead><tbody>${
+ d.buys.map(b=>`<tr><td class="num">${esc(b.date)}${hm(b.tm)}</td><td>${esc(b.n)}${b.q>1?' × '+fmt(b.q):''}</td><td class="n num">${fmt(b.a)}</td></tr>`).join('')}${
+ d.pays.map(p=>`<tr><td class="num">${esc(p.date)}${hm(p.tm)}</td><td>تسديد</td><td class="n num">-${fmt(p.amt)}</td></tr>`).join('')}</tbody></table>
+ <div class="sum">مجموع الدين: <span class="num">${fmt(d.tot)}</span><br>المسدد: <span class="num">${fmt(d.paid)}</span><br>الباقي عليه: <b class="num">${d.rem<=0?'مسدد':fmt(d.rem)}</b></div>`)}
+$('dprall').onclick=()=>{const L=debts().filter(d=>d.rem>0).sort((a,b)=>b.rem-a.rem);if(!L.length){toast('ما بي ديون باقية');return}
+ const T=L.reduce((s,d)=>s+d.rem,0);
+ doPrint(prtHead()+`<h2>كشف الديون الباقية</h2><table><thead><tr><th>#</th><th>الزبون</th><th class="n">مجموع الدين</th><th class="n">المسدد</th><th class="n">الباقي</th></tr></thead><tbody>${
+ L.map((d,i)=>`<tr><td class="num">${i+1}</td><td>${esc(d.name)}</td><td class="n num">${fmt(d.tot)}</td><td class="n num">${fmt(d.paid)}</td><td class="n num"><b>${fmt(d.rem)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4">المجموع (${fmt(L.length)} زبون)</td><td class="n num">${fmt(T)}</td></tr></tfoot></table>`)};
 /* ---------- lock ---------- */
 const PK='shopProfit_pin';const hp=s=>{let x=5381;for(const c of 'arbah#'+s)x=((x*33)^c.charCodeAt(0))>>>0;return x.toString(36)};
 let pin='',lmode='in',first='',hidAt=0;
