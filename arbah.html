@@ -251,6 +251,11 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 <div class="pv">الربح: <b class="num" id="ep">0</b></div>
 <div class="eb"><button type="button" class="ed" id="ecan">إلغاء</button><button type="button" class="b1" id="esave">حفظ التعديل</button></div>
 </dialog>
+<dialog id="odlg"><h3>تعديل دين قديم</h3>
+<label>المبلغ<input id="oeAmt" class="num" type="number" inputmode="numeric"></label>
+<label>ملاحظة (اختياري)<input id="oeNote"></label>
+<div class="eb"><button type="button" class="ed" id="oeCan">إلغاء</button><button type="button" class="b1" id="oeSave">حفظ التعديل</button></div>
+</dialog>
 <style>
 .paybox{margin-top:12px}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -393,23 +398,27 @@ function add(x){const k=D();x.id=uid();x.tm=Date.now();const pp=x.t==='i'?'i':x.
  const b=$('kt');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');toast('أُضيف: '+x.n+' × '+x.q+' — ربح '+fmt(prof(x)))}
 function delSale(id){const k=D();S.days[k]=(S.days[k]||[]).filter(x=>x.id!==id);put('day',k);renderCusts();renderTop();renderLog();renderMonth()}
 
-let EID=null;
+let EID=null,EK=null,OEID=null;
 function eSetPay(v){for(const b of $('epay').children)b.classList.toggle('on',b.dataset.v===v);$('epay').dataset.v=v;$('ecw').hidden=v!=='debt'}
 function eCalc(){const v=(+$('es').value-+$('eb').value)*Math.max(1,+$('eq').value||1);$('ep').textContent=fmt(v);$('ep').classList.toggle('neg',v<0)}
-function editSale(id){const x=(S.days[D()]||[]).find(y=>y.id===id);if(!x)return;EID=id;
+function editSale(id,k){k=k||D();const x=(S.days[k]||[]).find(y=>y.id===id);if(!x)return;EID=id;EK=k;
  const M=x.c==='master';$('eaw').hidden=!M;$('ea').value=M?(+x.a||0):'';$('en').value=x.n;$('eq').value=x.q;$('es').value=x.s;$('eb').value=x.b;$('ecust').value=x.cust||'';eSetPay(x.pay==='debt'?'debt':'cash');eCalc();
  const d=$('edlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
-function eClose(){EID=null;const d=$('edlg');if(d.close)d.close();else d.removeAttribute('open')}
+function eClose(){EID=null;EK=null;const d=$('edlg');if(d.close)d.close();else d.removeAttribute('open')}
 $('epay').onclick=e=>{const b=e.target.closest('button');if(b)eSetPay(b.dataset.v)};
 $('eq').oninput=$('es').oninput=$('eb').oninput=eCalc;
 $('ecan').onclick=eClose;
-$('esave').onclick=()=>{const k=D(),x=(S.days[k]||[]).find(y=>y.id===EID);if(!x){eClose();return}
+$('esave').onclick=()=>{const k=EK||D(),x=(S.days[k]||[]).find(y=>y.id===EID);if(!x){eClose();return}
  const n=$('en').value.trim();if(!n){toast('اكتب الاسم');$('en').focus();return}
  const debt=$('epay').dataset.v==='debt',c=$('ecust').value.trim().replace(/\s+/g,' ');
  if(debt&&!c){toast('اكتب اسم الزبون');$('ecust').focus();return}
  if(x.c==='master'){const oa=+x.a||0,na=+$('ea').value||0;if(n==='تحويل ماستر'+(oa?' '+fmt(oa):''))x.n='تحويل ماستر'+(na?' '+fmt(na):'');else x.n=n;x.a=na}else x.n=n;x.q=Math.max(1,+$('eq').value||1);x.s=+$('es').value||0;x.b=+$('eb').value||0;
  if(debt){x.pay='debt';x.cust=c}else{delete x.pay;delete x.cust}
- put('day',k);eClose();renderCusts();renderTop();renderLog();renderMonth();toast('تم التعديل — ربح '+fmt(prof(x)))};
+ put('day',k);eClose();renderCusts();renderTop();renderLog();renderMonth();if($('p-debt').classList.contains('on'))renderDebt();toast('تم التعديل — ربح '+fmt(prof(x)))};
+function editOld(id){const o=(S.cfg.olds||[]).find(x=>x.id===id);if(!o)return;OEID=id;$('oeAmt').value=o.amt;$('oeNote').value=o.note||'';const d=$('odlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function oeClose(){OEID=null;const d=$('odlg');if(d.close)d.close();else d.removeAttribute('open')}
+$('oeCan').onclick=oeClose;
+$('oeSave').onclick=()=>{const o=(S.cfg.olds||[]).find(x=>x.id===OEID);if(!o){oeClose();return}const a=+$('oeAmt').value||0;if(a<=0){toast('اكتب مبلغ الدين');$('oeAmt').focus();return}o.amt=a;o.note=$('oeNote').value.trim();put('cfg');oeClose();renderDebt();toast('تم تعديل الدين القديم')};
 
 /* ---------- views ---------- */
 function renderTop(){const s=daySum(D());$('kc').textContent=fmt(s.c);$('ki').textContent=fmt(s.i);$('kpr').textContent=fmt(s.p);$('kt').textContent=fmt(s.t)}
@@ -465,7 +474,7 @@ const amtOf=x=>x.c==='master'?(+x.a||0)+(+x.s||0):x.s*x.q;
 function custNames(){const m=new Map();for(const k in S.days)for(const x of S.days[k]||[])if(x.pay==='debt'&&x.cust)m.set(norm(x.cust),x.cust);for(const o of S.cfg.olds||[])if(!m.has(norm(o.cust)))m.set(norm(o.cust),o.cust);return[...m.values()]}
 function renderCusts(){$('custs').innerHTML=custNames().map(n=>`<option value="${esc(n)}">`).join('')}
 function debts(){const m=new Map();const g=n=>{const k=norm(n);if(!m.has(k))m.set(k,{name:n,buys:[],pays:[],tot:0,paid:0});return m.get(k)};
- for(const k of Object.keys(S.days).sort())for(const x of S.days[k]||[])if(x.pay==='debt'&&x.cust){const d=g(x.cust);d.buys.push({date:k,tm:x.tm,n:x.n,q:x.q,a:amtOf(x)});d.tot+=amtOf(x)}
+ for(const k of Object.keys(S.days).sort())for(const x of S.days[k]||[])if(x.pay==='debt'&&x.cust){const d=g(x.cust);d.buys.push({date:k,tm:x.tm,n:x.n,q:x.q,a:amtOf(x),id:x.id,k:k});d.tot+=amtOf(x)}
  for(const o of S.cfg.olds||[]){const d=g(o.cust);d.buys.push({date:o.date,tm:0,n:'دين قديم'+(o.note?' — '+o.note:''),q:1,a:o.amt,old:o.id});d.tot+=o.amt}
  for(const d of m.values())d.buys.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.tm||0)-(b.tm||0));
  for(const p of S.cfg.pays||[]){const d=m.get(norm(p.cust));if(d){d.pays.push(p);d.paid+=p.amt}}
@@ -475,7 +484,7 @@ function renderDebt(){const q=norm($('dsr').value);const all=debts();const L=all
  $('dtot').textContent=fmt(all.reduce((s,d)=>s+Math.max(0,d.rem),0));$('dn').textContent=fmt(all.filter(d=>d.rem>0).length);
  $('dlist').innerHTML=L.length?L.map(d=>`<details class="dc" data-c="${esc(norm(d.name))}"${openC===norm(d.name)?' open':''}><summary><b>${esc(d.name)}</b><span class="r num${d.rem<=0?' z':''}">${d.rem<=0?'مسدد':fmt(d.rem)}</span></summary><div class="in">
  <div class="scroll"><table><thead><tr><th>التاريخ</th><th>شنو اشترى</th><th class="n">المبلغ</th></tr></thead><tbody>${
- d.buys.map(b=>`<tr><td class="num">${esc(b.date)}${hm(b.tm)}</td><td>${esc(b.n)}${b.q>1?' × '+fmt(b.q):''}${b.old?` <button class="del" data-od="${esc(b.old)}" style="min-height:30px;padding:0 8px;font-size:12px">حذف</button>`:''}</td><td class="n num">${fmt(b.a)}</td></tr>`).join('')}${
+ d.buys.map(b=>`<tr><td class="num">${esc(b.date)}${hm(b.tm)}</td><td>${esc(b.n)}${b.q>1?' × '+fmt(b.q):''}${b.old?` <button class="b2" data-oe="${esc(b.old)}" style="min-height:30px;padding:0 8px;font-size:12px">تعديل</button> <button class="del" data-od="${esc(b.old)}" style="min-height:30px;padding:0 8px;font-size:12px">حذف</button>`:(b.id?` <button class="b2" data-se="${esc(b.id)}" data-sk="${esc(b.k)}" style="min-height:30px;padding:0 8px;font-size:12px">تعديل</button>`:'')}</td><td class="n num">${fmt(b.a)}</td></tr>`).join('')}${
  d.pays.map(p=>`<tr class="paid"><td class="num">${esc(p.date)}${hm(p.tm)}</td><td>تسديد <button class="del" data-dp="${esc(p.id)}" style="min-height:30px;padding:0 8px;font-size:12px">حذف</button></td><td class="n num">-${fmt(p.amt)}</td></tr>`).join('')
  }</tbody><tfoot><tr><td colspan="2">الباقي عليه</td><td class="n num">${fmt(d.rem)}</td></tr></tfoot></table></div>
  ${d.rem>0?`<div class="row" style="align-items:end"><div style="flex:1;min-width:140px"><label>مبلغ التسديد</label><input type="number" inputmode="numeric" class="pamt" placeholder="${fmt(d.rem)}"></div><button class="b1" data-pay="1">تسديد</button><button class="b2" data-full="1">سدد الكل</button></div>`:''}
@@ -492,6 +501,8 @@ $('dlist').addEventListener('toggle',e=>{const d=e.target;if(d.open)openC=d.data
 $('dlist').onclick=e=>{const box=e.target.closest('.dc');if(!box)return;const d=debts().find(x=>norm(x.name)===box.dataset.c);if(!d)return;
  const od=e.target.closest('[data-od]');if(od){if(!od.classList.contains('sure')){od.classList.add('sure');od.textContent='تأكيد؟';return}S.cfg.olds=(S.cfg.olds||[]).filter(o=>o.id!==od.dataset.od);put('cfg');openC=box.dataset.c;renderCusts();renderDebt();toast('حُذف الدين القديم');return}
  const dp=e.target.closest('[data-dp]');if(dp){if(!dp.classList.contains('sure')){dp.classList.add('sure');dp.textContent='تأكيد؟';return}S.cfg.pays=(S.cfg.pays||[]).filter(p=>p.id!==dp.dataset.dp);put('cfg');renderDebt();return}
+ const oe=e.target.closest('[data-oe]');if(oe){editOld(oe.dataset.oe);return}
+ const se=e.target.closest('[data-se]');if(se){editSale(se.dataset.se,se.dataset.sk);return}
  if(e.target.closest('[data-prt]')){printOne(d);return}
  let a=0;if(e.target.closest('[data-full]'))a=d.rem;else if(e.target.closest('[data-pay]')){a=+box.querySelector('.pamt').value||0;if(a<=0){toast('اكتب مبلغ التسديد');box.querySelector('.pamt').focus();return}}else return;
  a=Math.min(a,d.rem);(S.cfg.pays=S.cfg.pays||[]).push({id:uid(),cust:d.name,amt:a,date:ld(new Date()),tm:Date.now()});put('cfg');openC=box.dataset.c;renderDebt();toast('تسدد '+fmt(a)+' من '+d.name)};
