@@ -245,10 +245,10 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 <dialog id="edlg"><h3>تعديل البيع</h3>
 <label>الاسم<input id="en"></label>
 <div id="eaw" hidden><label>مبلغ التحويل<input id="ea" class="num" type="number" inputmode="numeric"></label></div>
-<div class="row"><div><label>العدد</label><input id="eq" class="num" type="number" inputmode="numeric" min="1"></div><div><label>سعر البيع</label><input id="es" class="num" type="number" inputmode="numeric"></div><div><label>سعر الشراء</label><input id="eb" class="num" type="number" inputmode="numeric"></div></div>
+<div class="row"><div id="eqw"><label>العدد</label><input id="eq" class="num" type="number" inputmode="numeric" min="1"></div><div><label id="eslb">سعر البيع</label><input id="es" class="num" type="number" inputmode="numeric"></div><div id="ebw"><label>سعر الشراء</label><input id="eb" class="num" type="number" inputmode="numeric"></div></div>
 <label>الدفع</label><div class="pay" id="epay"><button type="button" data-v="cash">نقد</button><button type="button" data-v="debt">دين</button></div>
 <div id="ecw" hidden><label>اسم الزبون<input id="ecust" list="custs" autocomplete="off"></label></div>
-<div class="pv">الربح: <b class="num" id="ep">0</b></div>
+<div class="pv"><span id="eplb">الربح:</span> <b class="num" id="ep">0</b></div>
 <div class="eb"><button type="button" class="ed" id="ecan">إلغاء</button><button type="button" class="b1" id="esave">حفظ التعديل</button></div>
 </dialog>
 <dialog id="odlg"><h3>تعديل دين قديم</h3>
@@ -404,13 +404,13 @@ function delSale(id){const k=D();S.days[k]=(S.days[k]||[]).filter(x=>x.id!==id);
 
 let EID=null,EK=null,OEID=null;
 function eSetPay(v){for(const b of $('epay').children)b.classList.toggle('on',b.dataset.v===v);$('epay').dataset.v=v;$('ecw').hidden=v!=='debt'}
-function eCalc(){const v=(+$('es').value-+$('eb').value)*Math.max(1,+$('eq').value||1);$('ep').textContent=fmt(v);$('ep').classList.toggle('neg',v<0)}
+function eCalc(){if(!$('eaw').hidden){const a=+$('ea').value||0,c=+$('es').value||0;$('eplb').textContent='المطلوب على الزبون:';$('ep').textContent=fmt(a+c);$('ep').classList.remove('neg');return}$('eplb').textContent='الربح:';const v=(+$('es').value-+$('eb').value)*Math.max(1,+$('eq').value||1);$('ep').textContent=fmt(v);$('ep').classList.toggle('neg',v<0)}
 function editSale(id,k){k=k||D();const x=(S.days[k]||[]).find(y=>y.id===id);if(!x)return;EID=id;EK=k;
- const M=x.c==='master';$('eaw').hidden=!M;$('ea').value=M?(+x.a||0):'';$('en').value=x.n;$('eq').value=x.q;$('es').value=x.s;$('eb').value=x.b;$('ecust').value=x.cust||'';eSetPay(x.pay==='debt'?'debt':'cash');eCalc();
+ const M=x.c==='master';$('eaw').hidden=!M;$('eqw').hidden=M;$('ebw').hidden=M;$('eslb').textContent=M?'الربح (العمولة)':'سعر البيع';$('ea').value=M?(+x.a||0):'';$('en').value=x.n;$('eq').value=x.q;$('es').value=x.s;$('eb').value=x.b;$('ecust').value=x.cust||'';eSetPay(x.pay==='debt'?'debt':'cash');eCalc();
  const d=$('edlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 function eClose(){EID=null;EK=null;const d=$('edlg');if(d.close)d.close();else d.removeAttribute('open')}
 $('epay').onclick=e=>{const b=e.target.closest('button');if(b)eSetPay(b.dataset.v)};
-$('eq').oninput=$('es').oninput=$('eb').oninput=eCalc;
+$('eq').oninput=$('es').oninput=$('eb').oninput=$('ea').oninput=eCalc;
 $('ecan').onclick=eClose;
 $('esave').onclick=()=>{const k=EK||D(),x=(S.days[k]||[]).find(y=>y.id===EID);if(!x){eClose();return}
  const n=$('en').value.trim();if(!n){toast('اكتب الاسم');$('en').focus();return}
