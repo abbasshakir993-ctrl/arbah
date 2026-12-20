@@ -256,6 +256,10 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 <label>ملاحظة (اختياري)<input id="oeNote"></label>
 <div class="eb"><button type="button" class="ed" id="oeCan">إلغاء</button><button type="button" class="b1" id="oeSave">حفظ التعديل</button></div>
 </dialog>
+<dialog id="rndlg"><h3>تعديل اسم الزبون</h3>
+<label>الاسم الجديد<input id="rnName" autocomplete="off"></label>
+<div class="eb"><button type="button" class="ed" id="rnCan">إلغاء</button><button type="button" class="b1" id="rnSave">حفظ</button></div>
+</dialog>
 <style>
 .paybox{margin-top:12px}
 .pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -419,6 +423,18 @@ function editOld(id){const o=(S.cfg.olds||[]).find(x=>x.id===id);if(!o)return;OE
 function oeClose(){OEID=null;const d=$('odlg');if(d.close)d.close();else d.removeAttribute('open')}
 $('oeCan').onclick=oeClose;
 $('oeSave').onclick=()=>{const o=(S.cfg.olds||[]).find(x=>x.id===OEID);if(!o){oeClose();return}const a=+$('oeAmt').value||0;if(a<=0){toast('اكتب مبلغ الدين');$('oeAmt').focus();return}o.amt=a;o.note=$('oeNote').value.trim();put('cfg');oeClose();renderDebt();toast('تم تعديل الدين القديم')};
+let RNOLD=null;
+function editName(oldName){RNOLD=oldName;$('rnName').value=oldName;const d=$('rndlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
+function rnClose(){RNOLD=null;const d=$('rndlg');if(d.close)d.close();else d.removeAttribute('open')}
+$('rnCan').onclick=rnClose;
+$('rnName').onkeydown=e=>{if(e.key==='Enter')$('rnSave').click()};
+$('rnSave').onclick=()=>{if(RNOLD==null){rnClose();return}const nn=$('rnName').value.trim().replace(/\s+/g,' ');if(!nn){toast('اكتب الاسم');$('rnName').focus();return}
+ const on=norm(RNOLD);if(norm(nn)===on){rnClose();return}
+ const ex=custNames().find(x=>norm(x)===norm(nn));const fn=ex||nn;const dates=new Set();
+ for(const k in S.days)for(const x of S.days[k]||[])if(x.pay==='debt'&&x.cust&&norm(x.cust)===on){x.cust=fn;dates.add(k)}
+ for(const o of S.cfg.olds||[])if(norm(o.cust)===on)o.cust=fn;
+ for(const pp of S.cfg.pays||[])if(norm(pp.cust)===on)pp.cust=fn;
+ dates.forEach(k=>put('day',k));put('cfg');openC=norm(fn);rnClose();renderCusts();renderTop();renderLog();renderMonth();renderDebt();toast(ex?('تم الدمج مع '+fn):'تم تعديل الاسم')};
 
 /* ---------- views ---------- */
 function renderTop(){const s=daySum(D());$('kc').textContent=fmt(s.c);$('ki').textContent=fmt(s.i);$('kpr').textContent=fmt(s.p);$('kt').textContent=fmt(s.t)}
@@ -488,7 +504,7 @@ function renderDebt(){const q=norm($('dsr').value);const all=debts();const L=all
  d.pays.map(p=>`<tr class="paid"><td class="num">${esc(p.date)}${hm(p.tm)}</td><td>تسديد <button class="del" data-dp="${esc(p.id)}" style="min-height:30px;padding:0 8px;font-size:12px">حذف</button></td><td class="n num">-${fmt(p.amt)}</td></tr>`).join('')
  }</tbody><tfoot><tr><td colspan="2">الباقي عليه</td><td class="n num">${fmt(d.rem)}</td></tr></tfoot></table></div>
  ${d.rem>0?`<div class="row" style="align-items:end"><div style="flex:1;min-width:140px"><label>مبلغ التسديد</label><input type="number" inputmode="numeric" class="pamt" placeholder="${fmt(d.rem)}"></div><button class="b1" data-pay="1">تسديد</button><button class="b2" data-full="1">سدد الكل</button></div>`:''}
- <button class="b2" data-prt="1" style="width:100%;margin-top:10px">🖨 طباعة وصل</button>
+ <div class="row" style="margin-top:10px"><button class="b2" data-ren="1" style="flex:1">✏️ تعديل الاسم</button><button class="b2" data-prt="1" style="flex:1">🖨 طباعة وصل</button></div>
  </div></details>`).join(''):'<div class="empty">ما بي ديون. لما تبيع بالدين ويّا اسم الزبون يطلع هنا.</div>'}
 $('dsr').oninput=renderDebt;
 $('odate').value=ld(new Date());
@@ -503,6 +519,7 @@ $('dlist').onclick=e=>{const box=e.target.closest('.dc');if(!box)return;const d=
  const dp=e.target.closest('[data-dp]');if(dp){if(!dp.classList.contains('sure')){dp.classList.add('sure');dp.textContent='تأكيد؟';return}S.cfg.pays=(S.cfg.pays||[]).filter(p=>p.id!==dp.dataset.dp);put('cfg');renderDebt();return}
  const oe=e.target.closest('[data-oe]');if(oe){editOld(oe.dataset.oe);return}
  const se=e.target.closest('[data-se]');if(se){editSale(se.dataset.se,se.dataset.sk);return}
+ if(e.target.closest('[data-ren]')){editName(d.name);return}
  if(e.target.closest('[data-prt]')){printOne(d);return}
  let a=0;if(e.target.closest('[data-full]'))a=d.rem;else if(e.target.closest('[data-pay]')){a=+box.querySelector('.pamt').value||0;if(a<=0){toast('اكتب مبلغ التسديد');box.querySelector('.pamt').focus();return}}else return;
  a=Math.min(a,d.rem);(S.cfg.pays=S.cfg.pays||[]).push({id:uid(),cust:d.name,amt:a,date:ld(new Date()),tm:Date.now()});put('cfg');openC=box.dataset.c;renderDebt();toast('تسدد '+fmt(a)+' من '+d.name)};
