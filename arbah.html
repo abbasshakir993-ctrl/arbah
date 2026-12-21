@@ -319,11 +319,17 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
  <p class="note" style="margin-top:0">انسخ هذا النص واحفظه (واتساب أو ملف). لاسترجاعه الصق النص واضغط «استرجاع». الاسترجاع يضيف المبيعات ولا يحذف الموجود.</p>
  <textarea id="bt" spellcheck="false"></textarea>
  <div class="row"><button class="b1" id="bcopy">نسخ</button><button class="b2" id="bimp">استرجاع من النص</button></div>
+ <button class="b1" id="bword" style="width:100%;margin-top:10px">📄 نسخة Word (تقرير + نسخة احتياطية)</button>
+ <p class="note" id="blast" style="margin:6px 0 0"></p>
  <h2 style="margin-top:22px">قفل البرنامج</h2><p class="note" style="margin-top:0" id="pst"></p>
  <div class="row" id="prow"></div>
 </div></section>
 </main>
 <div class="toast" id="toast"></div>
+<div id="bkban" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:15;background:#1d1f22;color:#f3f1ec;border-radius:16px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.3)">
+ <div style="font-weight:700;margin-bottom:10px" id="bkmsg">صار أسبوع من آخر نسخة احتياطية</div>
+ <div class="row" style="margin:0"><button class="b1" id="bkgo" style="flex:2;background:#e9b93a;color:#1d1f22">📄 سوّي نسخة Word هسه</button><button class="b2" id="bklater" style="flex:1">بعدين</button></div>
+</div>
 
 <script>
 {
@@ -633,6 +639,62 @@ $('dprall').onclick=()=>{const L=debts().filter(d=>d.rem>0).sort((a,b)=>b.rem-a.
  const T=L.reduce((s,d)=>s+d.rem,0);
  doPrint(prtHead()+`<h2>كشف الديون الباقية</h2><table><thead><tr><th>#</th><th>الزبون</th><th class="n">مجموع الدين</th><th class="n">المسدد</th><th class="n">الباقي</th></tr></thead><tbody>${
  L.map((d,i)=>`<tr><td class="num">${i+1}</td><td>${esc(d.name)}</td><td class="n num">${fmt(d.tot)}</td><td class="n num">${fmt(d.paid)}</td><td class="n num"><b>${fmt(d.rem)}</b></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4">المجموع (${fmt(L.length)} زبون)</td><td class="n num">${fmt(T)}</td></tr></tfoot></table>`)};
+/* ---------- Word backup ---------- */
+var crcT=null;
+function crc32(u){if(!crcT){crcT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0}}
+ let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),d=enc.encode(f.text),crc=crc32(d);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(h.buffer),nm,d);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+ const cs=cen.reduce((t,x)=>t+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const xe=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+function wr(t,o){o=o||{};const z=o.sz||22;return`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.b?'<w:b/><w:bCs/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${z}"/><w:szCs w:val="${z}"/>${o.ltr?'':'<w:rtl/>'}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`}
+function wp(t,o){o=o||{};return`<w:p><w:pPr>${o.ltr?'':'<w:bidi/>'}<w:spacing w:before="${o.before||0}" w:after="${o.after==null?80:o.after}"/>${o.jc?`<w:jc w:val="${o.jc}"/>`:''}</w:pPr>${wr(t,o)}</w:p>`}
+function wtbl(head,rows){const n=head.length,cw=Math.floor(9600/n);
+ const cell=(t,h)=>`<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/>${h?'<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>':''}</w:tcPr><w:p><w:pPr><w:bidi/><w:spacing w:after="0"/></w:pPr>${wr(t,{b:h,sz:20})}</w:p></w:tc>`;
+ return`<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('')}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${head.map(()=>`<w:gridCol w:w="${cw}"/>`).join('')}</w:tblGrid>`+
+  [head,...rows].map((r,i)=>`<w:tr>${r.map(t=>cell(t,i===0)).join('')}</w:tr>`).join('')+'</w:tbl>'+wp('',{after:120})}
+function wordDoc(){const t=new Date(),B=[],H=(x)=>B.push(wp(x,{b:1,sz:30,before:240,after:120}));
+ B.push(wp('مكتب عباس السراي',{b:1,sz:40,after:40}),wp('أرباح المحل — تقرير ونسخة احتياطية',{sz:26,after:40}),wp('تاريخ النسخة: '+ld(t)+'  '+pad(t.getHours())+':'+pad(t.getMinutes()),{c:'666666',after:200}));
+ const D=debts().filter(d=>d.rem>0).sort((a,b)=>b.rem-a.rem);
+ H('الديون الباقية');
+ if(D.length)B.push(wtbl(['الزبون','مجموع الدين','المسدد','الباقي'],[...D.map(d=>[d.name,fmt(d.tot),fmt(d.paid),fmt(d.rem)]),['المجموع ('+D.length+' زبون)','','',fmt(D.reduce((a,d)=>a+d.rem,0))]]));else B.push(wp('ما بي ديون باقية.'));
+ const M={};for(const k in S.days){if(!(S.days[k]||[]).length)continue;const m=k.slice(0,7),d=daySum(k),o=M[m]=M[m]||{n:0,c:0,i:0,p:0};o.n+=d.n;o.c+=d.c;o.i+=d.i;o.p+=d.p}
+ const MK=Object.keys(M).sort().reverse();
+ H('ملخص الأرباح لكل شهر');
+ if(MK.length)B.push(wtbl(['الشهر','المبيعات','ربح الرصيد','ربح المواد','ربح السحب','المجموع'],MK.map(m=>{const o=M[m];return[m,fmt(o.n),fmt(o.c),fmt(o.i),fmt(o.p),fmt(o.c+o.i+o.p)]})));else B.push(wp('ما بي مبيعات بعد.'));
+ H('سجل المبيعات');
+ const R=[];for(const k of Object.keys(S.days).sort().reverse())for(const x of (S.days[k]||[]).slice().reverse()){const tm=x.tm?new Date(x.tm):null;
+  R.push([k+(tm?' '+pad(tm.getHours())+':'+pad(tm.getMinutes()):''),tagN(x),x.n,fmt(x.q),fmt(amtOf(x)),fmt(prof(x)),x.pay==='debt'?'دين: '+(x.cust||''):'نقد'])}
+ if(R.length)B.push(wtbl(['التاريخ','النوع','التفاصيل','العدد','المبلغ','الربح','الدفع'],R));else B.push(wp('ما بي مبيعات بعد.'));
+ H('نص النسخة الاحتياطية');
+ B.push(wp('حتى ترجّع بياناتك: انسخ كل النص اللي تحت، من أول { لآخر }، وبالبرنامج افتح «نسخة احتياطية»، الصقه بالمربع واضغط «استرجاع من النص».',{c:'444444',after:120}));
+ B.push(wp(JSON.stringify(S),{ltr:1,sz:14,c:'333333'}));
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${B.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
+ return zipStore([
+  {name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+  {name:'_rels/.rels',text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+  {name:'word/document.xml',text:doc}])}
+const BKK='arbah_lastBk',BKS='arbah_bkSnooze';
+const lsGet=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}},lsSet=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+function bkMark(){lsSet(BKK,Date.now());$('bkban').hidden=true;bkLast()}
+function bkLast(){const l=lsGet(BKK);$('blast').textContent=l?'آخر نسخة: '+ld(new Date(l)):'ما سويت نسخة بعد.'}
+var sendWord=async function(){let blob;try{blob=wordDoc()}catch(e){toast('ما انسوى الملف');return}
+ const t=new Date(),f=new File([blob],'نسخة-أرباح-المحل-'+ld(t)+'.docx',{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});bkMark();toast('انرسلت النسخة');return}catch(e){if(e&&e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ bkMark();toast('انحفظ ملف Word بالتنزيلات')};
+$('bword').onclick=()=>sendWord();$('bkgo').onclick=()=>sendWord();
+$('bklater').onclick=()=>{lsSet(BKS,Date.now()+864e5);$('bkban').hidden=true};
+{const oc=$('bcopy').onclick;$('bcopy').onclick=async()=>{await oc();bkMark()}}
+bkLast();
+setTimeout(()=>{const now=Date.now(),l=lsGet(BKK);if(!Object.keys(S.days).length||now<lsGet(BKS))return;
+ if(!l||now-l>7*864e5){$('bkmsg').textContent=l?'صار '+Math.floor((now-l)/864e5)+' يوم من آخر نسخة احتياطية':'ما سويت نسخة احتياطية بعد — احفظ بياناتك';$('bkban').hidden=false}},2500);
+
 /* ---------- lock ---------- */
 const PK='shopProfit_pin';const hp=s=>{let x=5381;for(const c of 'arbah#'+s)x=((x*33)^c.charCodeAt(0))>>>0;return x.toString(36)};
 let pin='',lmode='in',first='',hidAt=0;
