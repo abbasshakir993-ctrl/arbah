@@ -594,8 +594,40 @@ function rcptText(d){const t=new Date(),L=['*مكتب عباس السراي*','*
  for(const b of d.buys)L.push('• '+b.date+' — '+b.n+(b.q>1?' × '+fmt(b.q):'')+': '+fmt(b.a));
  for(const p of d.pays)L.push('• '+p.date+' — تسديد: -'+fmt(p.amt));
  L.push('──────────','مجموع الدين: '+fmt(d.tot),'المسدد: '+fmt(d.paid),'*الباقي عليه: '+(d.rem<=0?'مسدد':fmt(d.rem))+' دينار*');return L.join('\n')}
-async function sendOne(d){const txt=rcptText(d);
- if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+/* receipt as a picture */
+var rcptImage=async function(d){try{await document.fonts.load('700 30px Cairo');await document.fonts.load('400 30px Cairo')}catch(e){}
+ const W=1080,PAD=60,RH=78,t=new Date(),rows=[];
+ for(const b of d.buys)rows.push({dt:b.date,tm:b.tm,n:b.n+(b.q>1?' × '+fmt(b.q):''),a:fmt(b.a)});
+ for(const p of d.pays)rows.push({dt:p.date,tm:p.tm,n:'تسديد',a:'-'+fmt(p.amt),pay:1});
+ const H=PAD+120+70+RH+rows.length*RH+40+190+PAD;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.direction='rtl';x.textBaseline='middle';
+ const F=(w,sz)=>x.font=w+' '+sz+'px Cairo, sans-serif';
+ const R=W-PAD,L=PAD,cDate=R,cDet=R-230,cAmt=L+20;
+ const fit=(s,max)=>{if(x.measureText(s).width<=max)return s;while(s.length>1&&x.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'};
+ let y=PAD+30;x.fillStyle='#000';x.textAlign='right';F(800,46);x.fillText('مكتب عباس السراي',R,y);
+ F(400,26);x.fillStyle='#444';x.fillText('التاريخ:',R,y+52);const lw=x.measureText('التاريخ:').width;x.direction='ltr';x.textAlign='right';x.fillText(ld(t)+'  '+pad(t.getHours())+':'+pad(t.getMinutes()),R-lw-12,y+52);x.direction='rtl';
+ y+=92;x.fillStyle='#000';x.fillRect(L,y,W-2*PAD,4);
+ y+=50;F(700,38);x.fillText('وصل حساب: '+d.name,R,y);
+ y+=40;x.fillStyle='#f1efe9';x.fillRect(L,y,W-2*PAD,RH);x.fillStyle='#333';F(700,28);
+ x.fillText('التاريخ',cDate-16,y+RH/2);x.fillText('التفاصيل',cDet-16,y+RH/2);x.textAlign='left';x.fillText('المبلغ',cAmt,y+RH/2);x.textAlign='right';
+ y+=RH;
+ for(const r of rows){x.strokeStyle='#ddd';x.lineWidth=2;x.beginPath();x.moveTo(L,y+RH);x.lineTo(R,y+RH);x.stroke();
+  x.fillStyle='#000';F(400,26);x.fillText(r.dt,cDate-16,y+(r.tm?RH/2-12:RH/2));
+  if(r.tm){const q=new Date(r.tm);F(400,20);x.fillStyle='#777';x.fillText(pad(q.getHours())+':'+pad(q.getMinutes()),cDate-16,y+RH/2+18)}
+  x.fillStyle=r.pay?'#1e7a3c':'#000';F(r.pay?700:400,28);x.fillText(fit(r.n,cDet-16-(cAmt+190)),cDet-16,y+RH/2);
+  x.direction='ltr';x.textAlign='left';F(700,28);x.fillText(r.a,cAmt,y+RH/2);x.direction='rtl';x.textAlign='right';y+=RH}
+ x.strokeStyle='#999';x.strokeRect(L,y-rows.length*RH-RH,W-2*PAD,(rows.length+1)*RH);
+ x.beginPath();x.moveTo(cDet,y-rows.length*RH-RH);x.lineTo(cDet,y);x.moveTo(cAmt+190,y-rows.length*RH-RH);x.lineTo(cAmt+190,y);x.stroke();
+ y+=60;x.fillStyle='#000';F(400,30);x.fillText('مجموع الدين: '+fmt(d.tot),R,y);x.fillText('المسدد: '+fmt(d.paid),R,y+50);
+ F(800,38);x.fillStyle=d.rem>0?'#b3261e':'#1e7a3c';x.fillText('الباقي عليه: '+(d.rem<=0?'مسدد':fmt(d.rem)+' دينار'),R,y+110);
+ return await new Promise(r=>c.toBlob(r,'image/png'))}
+var sendOne=async function(d){let blob;try{blob=await rcptImage(d)}catch(e){blob=null}
+ if(blob){const f=new File([blob],'وصل-'+d.name.replace(/[\\/:*?"<>|\s]+/g,'-')+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'وصل حساب: '+d.name});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('انحفظت صورة الوصل بالتنزيلات');return}
+ const txt=rcptText(d);if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
  location.href='https://wa.me/?text='+encodeURIComponent(txt)}
 $('dprall').onclick=()=>{const L=debts().filter(d=>d.rem>0).sort((a,b)=>b.rem-a.rem);if(!L.length){toast('ما بي ديون باقية');return}
  const T=L.reduce((s,d)=>s+d.rem,0);
