@@ -150,6 +150,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
    <label for="qn">سحب سريع: كم ورقة؟</label>
    <input id="qn" type="number" inputmode="numeric" min="1" placeholder="مثلاً 20">
    <div class="qt" id="qt" style="margin-top:8px"><button data-v="n" class="on">عادي <small id="qln"></small></button><button data-v="c">ملون <small id="qlc"></small></button></div>
+   <button class="qny" id="qnyb" type="button" style="margin-top:8px;width:100%">نايلون</button>
    <div class="pr"><span id="qinfo">اكتب عدد الأوراق</span><b class="num" id="qtot">0</b></div>
    <div class="note" id="qprof" style="margin:-4px 0 4px"></div>
   <div class="paybox"><div class="pay" id="ppay"><button data-v="cash" class="on">نقد</button><button data-v="debt">دين</button></div><div id="pcw" hidden style="margin-top:8px"><label for="pcust">اسم الزبون</label><input id="pcust" list="custs" autocomplete="off" placeholder="اكتب الاسم أو اختاره"></div></div>
@@ -157,8 +158,9 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
    <details style="margin-top:8px"><summary>أسعار الورقة</summary>
     <div class="f3" style="margin-top:8px"><div><label for="qsn">بيع العادي</label><input id="qsn" type="number" inputmode="numeric"></div><div><label for="qsc">بيع الملون</label><input id="qsc" type="number" inputmode="numeric"></div><div></div></div>
     <div class="f3" style="margin-top:8px"><div><label for="qpp">كلفة الورقة</label><input id="qpp" type="number" inputmode="numeric"></div><div><label for="qin">حبر العادي</label><input id="qin" type="number" inputmode="numeric"></div><div><label for="qic">حبر الملون</label><input id="qic" type="number" inputmode="numeric"></div></div>
-    <div class="f3" style="margin-top:8px"><div><label for="qny">سعر النايلون</label><input id="qny" type="number" inputmode="numeric"></div><div><label for="qnm">النايلون من كم ورقة</label><input id="qnm" type="number" inputmode="numeric"></div><div><label>&nbsp;</label><button class="b2" id="qsave" style="width:100%">حفظ</button></div></div>
-    <p class="note" style="margin:6px 0 0">المبلغ يتقرب لفوك لأقرب 250: مثلاً 2700 تصير 2750، و2800 تصير 3000.<br>الكلفة = عدد الأوراق × (الورقة + الحبر)، وإذا العدد يوصل حد النايلون تنضاف كلفة النايلون مرة وحدة. الربح = المبلغ − الكلفة.</p>
+    <div class="f3" style="margin-top:8px"><div><label for="qny">سعر النايلون</label><input id="qny" type="number" inputmode="numeric"></div><div><label for="qnm">النايلون من كم ورقة</label><input id="qnm" type="number" inputmode="numeric"></div><div><label for="qtol">ينزل إذا الزيادة</label><input id="qtol" type="number" inputmode="numeric"></div></div>
+    <button class="b2" id="qsave" style="width:100%;margin-top:8px">حفظ الأسعار</button>
+    <p class="note" style="margin:6px 0 0">التقريب: إذا المبلغ يزيد شوية على 500 أو ألف (لحد «ينزل إذا الزيادة») ينزل، مثلاً 1040 و1060 تصير 1000. غير هيج يصعد لأقرب 250: 2700 تصير 2750، و2800 تصير 3000.<br>الكلفة = عدد الأوراق × (الورقة + الحبر) + النايلون إذا مختار. النايلون ينختار بروحه من يوصل العدد للحد، وتكدر تلغيه أو تضيفه بالزر. الربح = المبلغ − الكلفة.</p>
    </details>
   </div>
   <div class="note" style="margin:14px 0 8px;text-align:center">— أو اختر من قائمة أنواع السحب —</div>
@@ -284,6 +286,8 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 .qt button{background:transparent;border:2px solid var(--ln);font-size:18px}
 .qt button.on{background:#8a4b12;border-color:#8a4b12;color:#fff}
 .qt small{opacity:.8;font-size:13px}
+.qny{background:transparent;border:2px dashed var(--ln);font-size:16px}
+.qny.on{background:#e9dccf;border:2px solid #8a4b12;color:#5a2f08}
 .pay button{background:transparent;border:2px solid var(--ln)}
 .pay button.on[data-v=cash]{background:var(--gd);border-color:var(--gd);color:#fff}
 .pay button.on[data-v=debt]{background:var(--bd);border-color:var(--bd);color:#fff}
@@ -419,23 +423,28 @@ $('pnadd').onclick=()=>{const n=$('pn').value.trim();if(!n){toast('اكتب اس
  const x={id:uid(),n,s:+$('pns').value||0,b:+$('pnb').value||0};S.cfg.prints.push(x);put('cfg');$('pn').value=$('pns').value=$('pnb').value='';$('psrch').value='';renderPSel(x.id);renderSet();toast('أُضيفت: '+n)};
 
 /* ---------- quick print (سحب سريع) ---------- */
-const QDEF={n:40,c:50,pp:12,inN:1,inC:1,ny:60,nyMin:20};
+const QDEF={n:40,c:50,pp:12,inN:1,inC:1,ny:60,nyMin:20,tol:100};
+let qNy=null; // null = automatic (by count), true/false = chosen by hand
 function QP(){const q=S.cfg.quick=S.cfg.quick||{};for(const k in QDEF)if(q[k]==null)q[k]=QDEF[k];return q}
-const qRound=v=>Math.ceil(v/250)*250;
+/* small extra over a round 500 (e.g. 1040, 1060 → 1000) is dropped; otherwise up to the next 250 (2700 → 2750, 2800 → 3000) */
+function qRound(v){const P=QP(),r=v%250,f=v-r;if(!r)return v;if(f%500===0&&r<=P.tol)return f;return f+250}
 function qCalc(){const P=QP(),col=$('qt').dataset.v==='c',q=Math.max(0,Math.floor(+$('qn').value||0));
  $('qln').textContent='('+fmt(P.n)+')';$('qlc').textContent='('+fmt(P.c)+')';
- if(!q){$('qinfo').textContent='اكتب عدد الأوراق';$('qtot').textContent='0';$('qprof').textContent='';return null}
- const raw=q*(col?P.c:P.n),tot=qRound(raw),ny=P.nyMin>0&&q>=P.nyMin?P.ny:0,cost=q*(P.pp+(col?P.inC:P.inN))+ny;
+ if(!q){$('qinfo').textContent='اكتب عدد الأوراق';$('qtot').textContent='0';$('qprof').textContent='';qNyShow(qNy===true);return null}
+ const raw=q*(col?P.c:P.n),tot=qRound(raw),auto=P.nyMin>0&&q>=P.nyMin,useNy=qNy===null?auto:qNy,ny=useNy?P.ny:0,cost=q*(P.pp+(col?P.inC:P.inN))+ny;
  $('qinfo').textContent=q+' × '+fmt(col?P.c:P.n)+' = '+fmt(raw)+(tot!==raw?' ← تقريب':'');$('qtot').textContent=fmt(tot);
+ qNyShow(useNy);
  $('qprof').textContent='الكلفة '+fmt(cost)+(ny?' (بيها نايلون '+fmt(ny)+')':'')+' · الربح '+fmt(tot-cost);
- return{q,col,tot,cost}}
+ return{q,col,tot,cost,ny}}
 $('qt').dataset.v='n';
 $('qt').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('qt').children)x.classList.toggle('on',x===b);$('qt').dataset.v=b.dataset.v;qCalc()};
 $('qn').oninput=qCalc;
+function qNyShow(on){const b=$('qnyb');b.classList.toggle('on',on);b.textContent=on?'✓ ويا نايلون ('+fmt(QP().ny)+') — اضغط لإلغائه':'بدون نايلون — اضغط لإضافته'}
+$('qnyb').onclick=()=>{qNy=!$('qnyb').classList.contains('on');qCalc()};
 $('qadd').onclick=()=>{const r=qCalc();if(!r){toast('اكتب عدد الأوراق');$('qn').focus();return}if(!payOK('p'))return;
- add({t:'p',n:'سحب '+r.q+(r.q>10||r.q<3?' ورقة ':' ورقات ')+(r.col?'ملونة':'عادي'),s:r.tot,b:r.cost,q:1});
- toast('انضاف: '+fmt(r.tot)+' دينار');$('qn').value='';qCalc()};
-const QF={n:'qsn',c:'qsc',pp:'qpp',inN:'qin',inC:'qic',ny:'qny',nyMin:'qnm'};
+ add({t:'p',n:'سحب '+r.q+(r.q>10||r.q<3?' ورقة ':' ورقات ')+(r.col?'ملونة':'عادي')+(r.ny?' + نايلون':''),s:r.tot,b:r.cost,q:1});
+ toast('انضاف: '+fmt(r.tot)+' دينار');$('qn').value='';qNy=null;qCalc()};
+const QF={n:'qsn',c:'qsc',pp:'qpp',inN:'qin',inC:'qic',ny:'qny',nyMin:'qnm',tol:'qtol'};
 function qLoad(){const P=QP();for(const k in QF)$(QF[k]).value=P[k];qCalc()}
 $('qsave').onclick=()=>{const q={};for(const k in QF)q[k]=+$(QF[k]).value||0;S.cfg.quick=q;put('cfg');qLoad();toast('انحفظت الأسعار')};
 qLoad();
