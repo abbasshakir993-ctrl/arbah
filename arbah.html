@@ -147,7 +147,8 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
  <div class="card">
   <h2>السحب</h2>
   <div class="qk">
-   <label for="qn">سحب سريع: كم ورقة؟</label>
+   <div class="qt" id="qm" style="margin-bottom:8px"><button data-v="s" class="on">عدد أوراق</button><button data-v="p">عدد صفحات</button></div>
+   <label for="qn" id="qnl">سحب سريع: كم ورقة؟</label>
    <input id="qn" type="number" inputmode="numeric" min="1" placeholder="مثلاً 20">
    <div class="qt" id="qt" style="margin-top:8px"><button data-v="n" class="on">عادي <small id="qln"></small></button><button data-v="c">ملون <small id="qlc"></small></button></div>
    <button class="qny" id="qnyb" type="button" style="margin-top:8px;width:100%">نايلون</button>
@@ -160,7 +161,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight
     <div class="f3" style="margin-top:8px"><div><label for="qpp">كلفة الورقة</label><input id="qpp" type="number" inputmode="numeric"></div><div><label for="qin">حبر العادي</label><input id="qin" type="number" inputmode="numeric"></div><div><label for="qic">حبر الملون</label><input id="qic" type="number" inputmode="numeric"></div></div>
     <div class="f3" style="margin-top:8px"><div><label for="qny">سعر النايلون</label><input id="qny" type="number" inputmode="numeric"></div><div><label for="qnm">النايلون من كم ورقة</label><input id="qnm" type="number" inputmode="numeric"></div><div><label for="qtol">ينزل إذا الزيادة أقل من</label><input id="qtol" type="number" inputmode="numeric"></div></div>
     <button class="b2" id="qsave" style="width:100%;margin-top:8px">حفظ الأسعار</button>
-    <p class="note" style="margin:6px 0 0">التقريب: إذا المبلغ يزيد شوية على 500 أو ألف (أقل من 100) ينزل، مثلاً 500 لحد 590 تبقى 500، و1040 و1060 تصير 1000. ومن 600 تصعد 750. غير هيج يصعد لأقرب 250: 2700 تصير 2750، و2800 تصير 3000.<br>الكلفة = عدد الأوراق × (الورقة + الحبر) + النايلون إذا مختار. النايلون ينختار بروحه من يوصل العدد للحد، وتكدر تلغيه أو تضيفه بالزر. الربح = المبلغ − الكلفة.</p>
+    <p class="note" style="margin:6px 0 0">التقريب: إذا المبلغ يزيد شوية على 500 أو ألف (أقل من 100) ينزل، مثلاً 500 لحد 590 تبقى 500، و1040 و1060 تصير 1000. ومن 600 تصعد 750. غير هيج يصعد لأقرب 250: 2700 تصير 2750، و2800 تصير 3000.<br>«عدد صفحات»: الصفحات تنقسم على 2 حتى يطلع عدد الأوراق (77.5 تصير 78)، وسعر الصفحة نص سعر الورقة.<br>الكلفة = الأوراق × كلفة الورقة + الصفحات المطبوعة × الحبر + النايلون إذا مختار. النايلون ينختار بروحه من يوصل العدد للحد، وتكدر تلغيه أو تضيفه بالزر. الربح = المبلغ − الكلفة.</p>
    </details>
   </div>
   <div class="note" style="margin:14px 0 8px;text-align:center">— أو اختر من قائمة أنواع السحب —</div>
@@ -428,21 +429,24 @@ let qNy=null; // null = automatic (by count), true/false = chosen by hand
 function QP(){const q=S.cfg.quick=S.cfg.quick||{};for(const k in QDEF)if(q[k]==null)q[k]=QDEF[k];return q}
 /* small extra over a round 500 (e.g. 1040, 1060 → 1000) is dropped; otherwise up to the next 250 (2700 → 2750, 2800 → 3000) */
 function qRound(v){const P=QP(),r=v%250,f=v-r;if(!r)return v;if(f%500===0&&r<P.tol)return f;return f+250}
-function qCalc(){const P=QP(),col=$('qt').dataset.v==='c',q=Math.max(0,Math.floor(+$('qn').value||0));
+function qCalc(){const P=QP(),col=$('qt').dataset.v==='c',pages=$('qm').dataset.v==='p',n=Math.max(0,Math.floor(+$('qn').value||0)),q=pages?Math.ceil(n/2):n,unit=(col?P.c:P.n)/(pages?2:1);
+ $('qnl').textContent=pages?'سحب سريع: كم صفحة؟':'سحب سريع: كم ورقة؟';
  $('qln').textContent='('+fmt(P.n)+')';$('qlc').textContent='('+fmt(P.c)+')';
  if(!q){$('qinfo').textContent='اكتب عدد الأوراق';$('qtot').textContent='0';$('qprof').textContent='';qNyShow(qNy===true);return null}
- const raw=q*(col?P.c:P.n),tot=qRound(raw),auto=P.nyMin>0&&q>=P.nyMin,useNy=qNy===null?auto:qNy,ny=useNy?P.ny:0,cost=q*(P.pp+(col?P.inC:P.inN))+ny;
- $('qinfo').textContent=q+' × '+fmt(col?P.c:P.n)+' = '+fmt(raw)+(tot!==raw?' ← تقريب':'');$('qtot').textContent=fmt(tot);
+ const raw=Math.round(n*unit),tot=qRound(raw),auto=P.nyMin>0&&q>=P.nyMin,useNy=qNy===null?auto:qNy,ny=useNy?P.ny:0,cost=q*P.pp+n*(col?P.inC:P.inN)+ny;
+ $('qinfo').textContent=(pages?n+' صفحة = '+q+' ورقة · ':'')+n+' × '+fmt(unit)+' = '+fmt(raw)+(tot!==raw?' ← تقريب':'');$('qtot').textContent=fmt(tot);
  qNyShow(useNy);
  $('qprof').textContent='الكلفة '+fmt(cost)+(ny?' (بيها نايلون '+fmt(ny)+')':'')+' · الربح '+fmt(tot-cost);
- return{q,col,tot,cost,ny}}
+ return{q,n,pages,col,tot,cost,ny}}
 $('qt').dataset.v='n';
 $('qt').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('qt').children)x.classList.toggle('on',x===b);$('qt').dataset.v=b.dataset.v;qCalc()};
 $('qn').oninput=qCalc;
+$('qm').dataset.v='s';
+$('qm').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('qm').children)x.classList.toggle('on',x===b);$('qm').dataset.v=b.dataset.v;qCalc();$('qn').focus()};
 function qNyShow(on){const b=$('qnyb');b.classList.toggle('on',on);b.textContent=on?'✓ ويا نايلون ('+fmt(QP().ny)+') — اضغط لإلغائه':'بدون نايلون — اضغط لإضافته'}
 $('qnyb').onclick=()=>{qNy=!$('qnyb').classList.contains('on');qCalc()};
 $('qadd').onclick=()=>{const r=qCalc();if(!r){toast('اكتب عدد الأوراق');$('qn').focus();return}if(!payOK('p'))return;
- add({t:'p',n:'سحب '+r.q+(r.q>10||r.q<3?' ورقة ':' ورقات ')+(r.col?'ملونة':'عادي')+(r.ny?' + نايلون':''),s:r.tot,b:r.cost,q:1});
+ add({t:'p',n:'سحب '+(r.pages?r.n+' صفحة ('+r.q+' ورقة) ':r.q+(r.q>10||r.q<3?' ورقة ':' ورقات '))+(r.col?'ملونة':'عادي')+(r.ny?' + نايلون':''),s:r.tot,b:r.cost,q:1});
  toast('انضاف: '+fmt(r.tot)+' دينار');$('qn').value='';qNy=null;qCalc()};
 const QF={n:'qsn',c:'qsc',pp:'qpp',inN:'qin',inC:'qic',ny:'qny',nyMin:'qnm',tol:'qtol'};
 function qLoad(){const P=QP();for(const k in QF)$(QF[k]).value=P[k];qCalc()}
