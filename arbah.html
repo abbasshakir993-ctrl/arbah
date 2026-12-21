@@ -373,7 +373,7 @@ async function initDb(){
 }
 
 /* ---------- sums ---------- */
-const prof=x=>(x.s-x.b)*x.q;
+const prof=x=>x.c==='master'?(+x.s||0):(x.s-x.b)*x.q; // master: the commission is the whole profit
 function daySum(k){let c=0,i=0,p=0,n=0;for(const x of S.days[k]||[]){n++;if(x.t==='c')c+=prof(x);else if(x.t==='p')p+=prof(x);else i+=prof(x)}return{c,i,p,n,t:c+i+p}}
 const tagC=x=>x.t==='c'?esc(x.c):x.t==='p'?'pr':'it',tagN=x=>x.t==='c'?'رصيد':x.t==='p'?'سحب':'مادة';
 
@@ -472,7 +472,7 @@ $('esave').onclick=()=>{const k=EK||D(),x=(S.days[k]||[]).find(y=>y.id===EID);if
  const n=$('en').value.trim();if(!n){toast('اكتب الاسم');$('en').focus();return}
  const debt=$('epay').dataset.v==='debt',c=$('ecust').value.trim().replace(/\s+/g,' ');
  if(debt&&!c){toast('اكتب اسم الزبون');$('ecust').focus();return}
- if(x.c==='master'){const oa=+x.a||0,na=+$('ea').value||0;if(n==='تحويل ماستر'+(oa?' '+fmt(oa):''))x.n='تحويل ماستر'+(na?' '+fmt(na):'');else x.n=n;x.a=na}else x.n=n;x.q=Math.max(1,+$('eq').value||1);x.s=+$('es').value||0;x.b=+$('eb').value||0;
+ if(x.c==='master'){const oa=+x.a||0,na=+$('ea').value||0;if(n==='تحويل ماستر'+(oa?' '+fmt(oa):''))x.n='تحويل ماستر'+(na?' '+fmt(na):'');else x.n=n;x.a=na}else x.n=n;if(x.c==='master'){$('eq').value=1;$('eb').value=0}x.q=Math.max(1,+$('eq').value||1);x.s=+$('es').value||0;x.b=+$('eb').value||0;
  if(debt){x.pay='debt';x.cust=c}else{delete x.pay;delete x.cust}
  put('day',k);eClose();renderCusts();renderTop();renderLog();renderMonth();if($('p-debt').classList.contains('on'))renderDebt();toast('تم التعديل — ربح '+fmt(prof(x)))};
 function editOld(id){const o=(S.cfg.olds||[]).find(x=>x.id===id);if(!o)return;OEID=id;$('oeAmt').value=o.amt;$('oeNote').value=o.note||'';const d=$('odlg');if(d.showModal)d.showModal();else d.setAttribute('open','')}
