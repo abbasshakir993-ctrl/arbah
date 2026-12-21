@@ -560,7 +560,7 @@ function renderDebt(){const q=norm($('dsr').value);const all=debts();const L=all
  d.pays.map(p=>`<tr class="paid"><td class="num">${esc(p.date)}${hm(p.tm)}</td><td>تسديد <button class="del" data-dp="${esc(p.id)}" style="min-height:30px;padding:0 8px;font-size:12px">حذف</button></td><td class="n num">-${fmt(p.amt)}</td></tr>`).join('')
  }</tbody><tfoot><tr><td colspan="2">الباقي عليه</td><td class="n num">${fmt(d.rem)}</td></tr></tfoot></table></div>
  ${d.rem>0?`<div class="row" style="align-items:end"><div style="flex:1;min-width:140px"><label>مبلغ التسديد</label><input type="number" inputmode="numeric" class="pamt" placeholder="${fmt(d.rem)}"></div><button class="b1" data-pay="1">تسديد</button><button class="b2" data-full="1">سدد الكل</button></div>`:''}
- <div class="row" style="margin-top:10px"><button class="b2" data-ren="1" style="flex:1">✏️ تعديل الاسم</button><button class="b2" data-prt="1" style="flex:1">🖨 طباعة وصل</button></div>
+ <div class="row" style="margin-top:10px"><button class="b2" data-ren="1" style="flex:1">✏️ تعديل الاسم</button><button class="b2" data-prt="1" style="flex:1">🖨 طباعة وصل</button><button class="b2" data-snd="1" style="flex:1">📤 إرسال وصل</button></div>
  </div></details>`).join(''):'<div class="empty">ما بي ديون. لما تبيع بالدين ويّا اسم الزبون يطلع هنا.</div>'}
 $('dsr').oninput=renderDebt;
 $('odate').value=ld(new Date());
@@ -577,6 +577,7 @@ $('dlist').onclick=e=>{const box=e.target.closest('.dc');if(!box)return;const d=
  const se=e.target.closest('[data-se]');if(se){editSale(se.dataset.se,se.dataset.sk);return}
  if(e.target.closest('[data-ren]')){editName(d.name);return}
  if(e.target.closest('[data-prt]')){printOne(d);return}
+ if(e.target.closest('[data-snd]')){sendOne(d);return}
  let a=0;if(e.target.closest('[data-full]'))a=d.rem;else if(e.target.closest('[data-pay]')){a=+box.querySelector('.pamt').value||0;if(a<=0){toast('اكتب مبلغ التسديد');box.querySelector('.pamt').focus();return}}else return;
  a=Math.min(a,d.rem);(S.cfg.pays=S.cfg.pays||[]).push({id:uid(),cust:d.name,amt:a,date:ld(new Date()),tm:Date.now()});put('cfg');openC=box.dataset.c;renderDebt();toast('تسدد '+fmt(a)+' من '+d.name)};
 renderCusts();
@@ -589,6 +590,13 @@ function printOne(d){doPrint(prtHead()+`<h2>وصل حساب: ${esc(d.name)}</h2>
  d.buys.map(b=>`<tr><td class="num">${esc(b.date)}${hm(b.tm)}</td><td>${esc(b.n)}${b.q>1?' × '+fmt(b.q):''}</td><td class="n num">${fmt(b.a)}</td></tr>`).join('')}${
  d.pays.map(p=>`<tr><td class="num">${esc(p.date)}${hm(p.tm)}</td><td>تسديد</td><td class="n num">-${fmt(p.amt)}</td></tr>`).join('')}</tbody></table>
  <div class="sum">مجموع الدين: <span class="num">${fmt(d.tot)}</span><br>المسدد: <span class="num">${fmt(d.paid)}</span><br>الباقي عليه: <b class="num">${d.rem<=0?'مسدد':fmt(d.rem)}</b></div>`)}
+function rcptText(d){const t=new Date(),L=['*مكتب عباس السراي*','*وصل حساب: '+d.name+'*','التاريخ: '+ld(t)+' '+pad(t.getHours())+':'+pad(t.getMinutes()),'──────────'];
+ for(const b of d.buys)L.push('• '+b.date+' — '+b.n+(b.q>1?' × '+fmt(b.q):'')+': '+fmt(b.a));
+ for(const p of d.pays)L.push('• '+p.date+' — تسديد: -'+fmt(p.amt));
+ L.push('──────────','مجموع الدين: '+fmt(d.tot),'المسدد: '+fmt(d.paid),'*الباقي عليه: '+(d.rem<=0?'مسدد':fmt(d.rem))+' دينار*');return L.join('\n')}
+async function sendOne(d){const txt=rcptText(d);
+ if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
+ location.href='https://wa.me/?text='+encodeURIComponent(txt)}
 $('dprall').onclick=()=>{const L=debts().filter(d=>d.rem>0).sort((a,b)=>b.rem-a.rem);if(!L.length){toast('ما بي ديون باقية');return}
  const T=L.reduce((s,d)=>s+d.rem,0);
  doPrint(prtHead()+`<h2>كشف الديون الباقية</h2><table><thead><tr><th>#</th><th>الزبون</th><th class="n">مجموع الدين</th><th class="n">المسدد</th><th class="n">الباقي</th></tr></thead><tbody>${
