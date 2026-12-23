@@ -383,7 +383,7 @@ async function initDb(){
 
 /* ---------- sums ---------- */
 const prof=x=>x.c==='master'?(+x.s||0):(x.s-x.b)*x.q; // master: the commission is the whole profit
-function daySum(k){let c=0,m=0,i=0,p=0,n=0,v=0;for(const x of S.days[k]||[]){n++;v+=amtOf(x);if(x.t==='c'){if(x.c==='master')m+=prof(x);else c+=prof(x)}else if(x.t==='p')p+=prof(x);else i+=prof(x)}return{c,m,i,p,n,v,t:c+m+i+p}}
+function daySum(k){let c=0,m=0,i=0,p=0,n=0,v=0;for(const x of S.days[k]||[]){n++;v+=x.c==='master'?(+x.s||0):amtOf(x); /* master: count the commission only */if(x.t==='c'){if(x.c==='master')m+=prof(x);else c+=prof(x)}else if(x.t==='p')p+=prof(x);else i+=prof(x)}return{c,m,i,p,n,v,t:c+m+i+p}}
 const tagC=x=>x.t==='c'?esc(x.c):x.t==='p'?'pr':'it',tagN=x=>x.t==='c'?'رصيد':x.t==='p'?'سحب':'مادة';
 
 /* ---------- card (رصيد) ---------- */
