@@ -253,7 +253,7 @@ tfoot td{font-weight:800;background:var(--bg);font-size:17px}
 <section class="pg" id="p-month">
  <div class="ph"><b>مكتب عباس السراي</b><span id="pdt"></span></div>
  <div class="hd"><h2 id="mh">الشهر</h2><div class="noprint" style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><div style="width:200px"><label for="mo">اختر الشهر</label><input type="month" id="mo"></div><button class="b1" id="mprint">طباعة التقرير</button></div></div>
- <div class="mk"><div class="v"><span>مجموع البيع الكلي</span><b class="num" id="mv">0</b></div><div><span>مجموع ربح الرصيد</span><b class="num" id="mc">0</b></div><div><span>مجموع ربح الماستر</span><b class="num" id="mm">0</b></div><div><span>مجموع ربح المواد</span><b class="num" id="mi">0</b></div><div><span>مجموع ربح السحب</span><b class="num" id="mpr">0</b></div><div class="t"><span>المجموع الكلي للشهر</span><b class="num" id="mt">0</b></div></div>
+ <div class="mk"><div class="v"><span>مجموع البيع الكلي</span><b class="num" id="mv">0</b><small id="mvb" style="display:block;color:var(--mu);font-size:13px;margin-top:4px"></small></div><div class="v"><span>مجموع بيع الرصيد (آسيا وأثير)</span><b class="num" id="mvc">0</b></div><div><span>مجموع ربح الرصيد</span><b class="num" id="mc">0</b></div><div><span>مجموع ربح الماستر</span><b class="num" id="mm">0</b></div><div><span>مجموع ربح المواد</span><b class="num" id="mi">0</b></div><div><span>مجموع ربح السحب</span><b class="num" id="mpr">0</b></div><div class="t"><span>المجموع الكلي للشهر</span><b class="num" id="mt">0</b></div></div>
  <div class="scroll" id="monw"></div>
 </section>
 
@@ -383,7 +383,7 @@ async function initDb(){
 
 /* ---------- sums ---------- */
 const prof=x=>x.c==='master'?(+x.s||0):(x.s-x.b)*x.q; // master: the commission is the whole profit
-function daySum(k){let c=0,m=0,i=0,p=0,n=0,v=0;for(const x of S.days[k]||[]){n++;v+=x.c==='master'?(+x.s||0):amtOf(x); /* master: count the commission only */if(x.t==='c'){if(x.c==='master')m+=prof(x);else c+=prof(x)}else if(x.t==='p')p+=prof(x);else i+=prof(x)}return{c,m,i,p,n,v,t:c+m+i+p}}
+function daySum(k){let c=0,m=0,i=0,p=0,n=0,v=0,vc=0,vm=0,vi=0,vp=0;for(const x of S.days[k]||[]){n++;const a=x.c==='master'?(+x.s||0):amtOf(x); /* master: count the commission only */v+=a;if(x.t==='c'){if(x.c==='master')vm+=a;else vc+=a}else if(x.t==='p')vp+=a;else vi+=a;if(x.t==='c'){if(x.c==='master')m+=prof(x);else c+=prof(x)}else if(x.t==='p')p+=prof(x);else i+=prof(x)}return{c,m,i,p,n,v,vc,vm,vi,vp,t:c+m+i+p}}
 const tagC=x=>x.t==='c'?esc(x.c):x.t==='p'?'pr':'it',tagN=x=>x.t==='c'?'رصيد':x.t==='p'?'سحب':'مادة';
 
 /* ---------- card (رصيد) ---------- */
@@ -512,9 +512,9 @@ function renderLog(){const k=D(),L=S.days[k]||[],s=daySum(k);renderRecent();$('l
  }</tbody><tfoot><tr><td colspan="5">البيع الكلي <span class="num">${fmt(s.v)}</span> · ربح الرصيد <span class="num">${fmt(s.c)}</span> · ربح الماستر <span class="num">${fmt(s.m)}</span> · ربح المواد <span class="num">${fmt(s.i)}</span> · ربح السحب <span class="num">${fmt(s.p)}</span></td><td class="n num">${fmt(s.t)}</td><td></td></tr></tfoot></table>`}
 $('recent').onclick=$('logw').onclick=e=>{const eb=e.target.closest('.ed');if(eb){editSale(eb.dataset.id);return}const b=e.target.closest('.del');if(!b)return;if(b.classList.contains('sure'))delSale(b.dataset.id);else{b.classList.add('sure');b.textContent='تأكيد؟';setTimeout(()=>{b.classList.remove('sure');b.textContent='حذف'},3000)}};
 function renderMonth(){const m=$('mo').value;$('mh').textContent='تقرير شهر '+m;
- const ks=Object.keys(S.days).filter(k=>k.slice(0,7)===m&&(S.days[k]||[]).length).sort();let C=0,I=0,MM=0,V=0;
- let P=0;const rows=ks.map(k=>{const s=daySum(k);C+=s.c;MM+=s.m;I+=s.i;P+=s.p;V+=s.v;return`<tr><td class="num">${esc(k)}</td><td class="n num">${fmt(s.n)}</td><td class="n num">${fmt(s.v)}</td><td class="n num">${fmt(s.c)}</td><td class="n num">${fmt(s.m)}</td><td class="n num">${fmt(s.i)}</td><td class="n num">${fmt(s.p)}</td><td class="n num"><b>${fmt(s.t)}</b></td></tr>`}).join('');
- $('mv').textContent=fmt(V);$('mc').textContent=fmt(C);$('mm').textContent=fmt(MM);$('mi').textContent=fmt(I);$('mpr').textContent=fmt(P);$('mt').textContent=fmt(C+MM+I+P);
+ const ks=Object.keys(S.days).filter(k=>k.slice(0,7)===m&&(S.days[k]||[]).length).sort();let C=0,I=0,MM=0,V=0,VC=0,VM=0,VI=0,VP=0;
+ let P=0;const rows=ks.map(k=>{const s=daySum(k);C+=s.c;MM+=s.m;I+=s.i;P+=s.p;V+=s.v;VC+=s.vc;VM+=s.vm;VI+=s.vi;VP+=s.vp;return`<tr><td class="num">${esc(k)}</td><td class="n num">${fmt(s.n)}</td><td class="n num">${fmt(s.v)}</td><td class="n num">${fmt(s.c)}</td><td class="n num">${fmt(s.m)}</td><td class="n num">${fmt(s.i)}</td><td class="n num">${fmt(s.p)}</td><td class="n num"><b>${fmt(s.t)}</b></td></tr>`}).join('');
+ $('mv').textContent=fmt(V);$('mvc').textContent=fmt(VC);$('mvb').textContent='رصيد '+fmt(VC)+' · ماستر (عمولة) '+fmt(VM)+' · مواد '+fmt(VI)+' · سحب '+fmt(VP);$('mc').textContent=fmt(C);$('mm').textContent=fmt(MM);$('mi').textContent=fmt(I);$('mpr').textContent=fmt(P);$('mt').textContent=fmt(C+MM+I+P);
  $('monw').innerHTML=ks.length?`<table><thead><tr><th>التاريخ</th><th class="n">عدد المبيعات</th><th class="n">البيع الكلي</th><th class="n">ربح الرصيد</th><th class="n">ربح الماستر</th><th class="n">ربح المواد</th><th class="n">ربح السحب</th><th class="n">مجموع اليوم</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>المجموع</td><td></td><td class="n num">${fmt(V)}</td><td class="n num">${fmt(C)}</td><td class="n num">${fmt(MM)}</td><td class="n num">${fmt(I)}</td><td class="n num">${fmt(P)}</td><td class="n num">${fmt(C+MM+I+P)}</td></tr></tfoot></table>`:'<div class="empty">لا توجد مبيعات في هذا الشهر.</div>'}
 $('mo').onchange=renderMonth;
 $('mprint').onclick=()=>{const d=new Date();$('pdt').textContent='تاريخ الطباعة: '+ld(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes());renderMonth();try{window.print()}catch(e){toast('الطباعة ما اشتغلت على هذا الجهاز')}};
@@ -666,10 +666,10 @@ function wordDoc(){const t=new Date(),B=[],H=(x)=>B.push(wp(x,{b:1,sz:30,before:
  const D=debts().filter(d=>d.rem>0).sort((a,b)=>b.rem-a.rem);
  H('الديون الباقية');
  if(D.length)B.push(wtbl(['الزبون','مجموع الدين','المسدد','الباقي'],[...D.map(d=>[d.name,fmt(d.tot),fmt(d.paid),fmt(d.rem)]),['المجموع ('+D.length+' زبون)','','',fmt(D.reduce((a,d)=>a+d.rem,0))]]));else B.push(wp('ما بي ديون باقية.'));
- const M={};for(const k in S.days){if(!(S.days[k]||[]).length)continue;const m=k.slice(0,7),d=daySum(k),o=M[m]=M[m]||{n:0,v:0,c:0,m:0,i:0,p:0};o.n+=d.n;o.v+=d.v;o.c+=d.c;o.m+=d.m;o.i+=d.i;o.p+=d.p}
+ const M={};for(const k in S.days){if(!(S.days[k]||[]).length)continue;const m=k.slice(0,7),d=daySum(k),o=M[m]=M[m]||{n:0,v:0,vc:0,c:0,m:0,i:0,p:0};o.n+=d.n;o.v+=d.v;o.vc+=d.vc;o.c+=d.c;o.m+=d.m;o.i+=d.i;o.p+=d.p}
  const MK=Object.keys(M).sort().reverse();
  H('ملخص الأرباح لكل شهر');
- if(MK.length)B.push(wtbl(['الشهر','المبيعات','البيع الكلي','ربح الرصيد','ربح الماستر','ربح المواد','ربح السحب','مجموع الربح'],MK.map(m=>{const o=M[m];return[m,fmt(o.n),fmt(o.v),fmt(o.c),fmt(o.m),fmt(o.i),fmt(o.p),fmt(o.c+o.m+o.i+o.p)]})));else B.push(wp('ما بي مبيعات بعد.'));
+ if(MK.length)B.push(wtbl(['الشهر','المبيعات','البيع الكلي','بيع الرصيد','ربح الرصيد','ربح الماستر','ربح المواد','ربح السحب','مجموع الربح'],MK.map(m=>{const o=M[m];return[m,fmt(o.n),fmt(o.v),fmt(o.vc),fmt(o.c),fmt(o.m),fmt(o.i),fmt(o.p),fmt(o.c+o.m+o.i+o.p)]})));else B.push(wp('ما بي مبيعات بعد.'));
  H('سجل المبيعات');
  const R=[];for(const k of Object.keys(S.days).sort().reverse())for(const x of (S.days[k]||[]).slice().reverse()){const tm=x.tm?new Date(x.tm):null;
   R.push([k+(tm?' '+pad(tm.getHours())+':'+pad(tm.getMinutes()):''),tagN(x),x.n,fmt(x.q),fmt(amtOf(x)),fmt(prof(x)),x.pay==='debt'?'دين: '+(x.cust||''):'نقد'])}
